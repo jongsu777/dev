@@ -32,11 +32,13 @@
   --st-waiting: #F59E0B;
   --st-hold: #F97316;
   --st-done: #16A34A;
+  --st-idea: #F59E0B;
   --st-coding-fg: #1D4ED8;  --st-coding-bg: rgb(37 99 235 / .12);
   --st-planned-fg: #6D28D9; --st-planned-bg: rgb(139 92 246 / .14);
   --st-waiting-fg: #A16207; --st-waiting-bg: rgb(234 179 8 / .18);
   --st-hold-fg: #C2410C;    --st-hold-bg: rgb(249 115 22 / .14);
   --st-done-fg: #15803D;    --st-done-bg: rgb(22 163 74 / .13);
+  --st-idea-fg: #B45309;    --st-idea-bg: rgb(245 158 11 / .16);
   --input-bg: #FFFFFF;
   --input-border: #CBD5E1;
 }
@@ -58,6 +60,7 @@
     --st-coding-fg: #93C5FD;  --st-coding-bg: rgb(96 165 250 / .17);
     --st-planned-fg: #C4B5FD; --st-planned-bg: rgb(167 139 250 / .17);
     --st-done-fg: #86EFAC;    --st-done-bg: rgb(74 222 128 / .15);
+    --st-idea-fg: #FCD34D;    --st-idea-bg: rgb(251 191 36 / .16);
     --input-bg: #14161A;
     --input-border: rgb(255 255 255 / .18);
   }
@@ -601,6 +604,15 @@ body.auth-locked #appMain { display: none; }
 .g-badge.st-waiting { --st-fg: var(--st-waiting-fg); --st-bg: var(--st-waiting-bg); }
 .g-badge.st-hold { --st-fg: var(--st-hold-fg); --st-bg: var(--st-hold-bg); }
 .g-badge.st-done { --st-fg: var(--st-done-fg); --st-bg: var(--st-done-bg); }
+.g-badge.st-idea { --st-fg: var(--st-idea-fg); --st-bg: var(--st-idea-bg); }
+.g-toggle-spacer { width: 22px; flex-shrink: 0; }
+.g-row.g-proj.is-idea .g-left { background: rgb(245 158 11 / .05); }
+.g-row.g-proj.is-idea .g-track { background-color: rgb(245 158 11 / .03); }
+@media (prefers-color-scheme: dark) {
+  .g-row.g-proj.is-idea .g-left { background: rgb(251 191 36 / .07); }
+  .g-row.g-proj.is-idea .g-track { background-color: rgb(251 191 36 / .04); }
+  .g-toggle-spacer { width: 22px; }
+}
 .g-time {
   display: inline-flex;
   align-items: center;
@@ -689,6 +701,7 @@ body.auth-locked #appMain { display: none; }
   .g-pmeta { font-size: 9.5px; }
   .g-picon { font-size: 15px; }
   .g-toggle { width: 18px; }
+  .g-toggle-spacer { width: 18px; }
   .g-left { gap: 4px; padding: 6px 6px 6px 8px; }
   .g-task-left { padding: 5px 6px 5px 10px; }
   .g-ttitle { font-size: 11.5px; }
@@ -839,7 +852,7 @@ body.auth-locked #appMain { display: none; }
   <section class="page-header ph-hero" id="pageHeader" aria-label="페이지 안내">
     <nav class="ph-crumbs" aria-label="현재 위치"><span>🏠 jskim.kr</span><span>›</span><b>🛠️ 개발일정 보드</b></nav>
     <h2 class="ph-title">🛠️ 개발일정 총괄 보드</h2>
-    <p class="ph-sub">프로젝트별 개발 일정과 진행·예정·관찰·보류·완료 현황을 간트 차트로 한눈에 봅니다. 막대를 클릭하면 상세 메모 확인·수정이 가능합니다. 프로젝트 행의 <b>✅ 완료</b> 버튼으로 한 번에 완료 처리하고, 상단 <b>완료 숨김</b>으로 완료된 프로젝트를 접을 수 있습니다.</p>
+    <p class="ph-sub">프로젝트별 개발 일정과 진행·예정·관찰·보류·완료 현황을 간트 차트로 한눈에 봅니다. 막대를 클릭하면 상세 메모 확인·수정이 가능합니다. 프로젝트 행의 <b>✅ 완료</b> 버튼으로 한 번에 완료 처리하고, 상단 <b>완료 숨김</b>으로 완료된 프로젝트를 접을 수 있습니다. 상태를 <b>💡 시작전</b>으로 두면 시작일 없이 아이디어만 등록할 수 있고, 시계열 막대 없이 왼쪽 프로젝트명만 표시됩니다.</p>
   </section>
 
   <section class="stats" id="statCards" aria-label="전체 요약"></section>
@@ -980,11 +993,12 @@ body.auth-locked #appMain { display: none; }
         <label class="field" style="flex:0 0 76px"><span>색상</span><input id="pf-color" type="color" value="#2563eb"></label>
       </div>
       <div class="field-row">
-        <label class="field"><span>시작일</span><input id="pf-start" type="date" required></label>
-        <label class="field"><span>종료일 (비우면 진행 중)</span><input id="pf-end" type="date"></label>
-        <label class="field" style="flex:0 0 110px"><span>상태</span>
+        <label class="field"><span id="pf-start-lbl">시작일</span><input id="pf-start" type="date"></label>
+        <label class="field"><span id="pf-end-lbl">종료일 (비우면 진행 중)</span><input id="pf-end" type="date"></label>
+        <label class="field" style="flex:0 0 150px"><span>상태</span>
           <select id="pf-status">
             <option value="active">진행 중</option>
+            <option value="idea">💡 시작전 (idea)</option>
             <option value="paused">보류</option>
             <option value="done">완료</option>
           </select>
@@ -1356,8 +1370,12 @@ body.auth-locked #appMain { display: none; }
     return DATA.tasks.filter(function (t) { return t.project_id === pid; });
   }
   function isDoneProject(p) { return !!p && p.status === "done"; }
+  function isIdeaProject(p) { return !!p && p.status === "idea"; }
   function doneProjectCount() {
     return DATA.projects.filter(isDoneProject).length;
+  }
+  function ideaProjectCount() {
+    return DATA.projects.filter(isIdeaProject).length;
   }
   // 완료 숨김(VIEW.hideDone)이 켜지면 done 프로젝트를 간트·기간 계산에서 제외
   function visibleProjects() {
@@ -1369,13 +1387,16 @@ body.auth-locked #appMain { display: none; }
     var t0 = todayN(), min = t0, max = t0;
     var vis = visibleProjects();
     var visIds = {};
+    var ideaIds = {};
     vis.forEach(function (p) {
       visIds[p.id] = true;
+      // 시작전(idea) 프로젝트는 차트 기간 계산에서 제외 (날짜가 없어도 오류 없게)
+      if (isIdeaProject(p)) { ideaIds[p.id] = true; return; }
       if (p.start_date) min = Math.min(min, toDay(p.start_date));
       if (p.end_date) max = Math.max(max, toDay(p.end_date));
     });
     DATA.tasks.forEach(function (t) {
-      if (!t.start_date || !visIds[t.project_id]) return;
+      if (!t.start_date || !visIds[t.project_id] || ideaIds[t.project_id]) return;
       var s = toDay(t.start_date);
       min = Math.min(min, s);
       var e = t.end_date ? toDay(t.end_date) : Math.max(s, t0);
@@ -1397,15 +1418,16 @@ body.auth-locked #appMain { display: none; }
 
   function projectSpan(p) {
     var done = isDoneProject(p);
-    var e = p.end_date ? toDay(p.end_date) : toDay(p.start_date);
+    var e = p.end_date ? toDay(p.end_date) : (p.start_date ? toDay(p.start_date) : todayN());
     var t0 = todayN();
     tasksOf(p.id).forEach(function (t) {
+      if (!t.start_date) return;
       var ts = toDay(t.start_date);
       var te = t.end_date ? toDay(t.end_date) : Math.max(ts, t0);
       if (te > e) e = te;
     });
     if (!p.end_date) e = Math.max(e, t0);
-    return { s: toDay(p.start_date), e: e, open: !p.end_date && !done, done: done };
+    return { s: p.start_date ? toDay(p.start_date) : todayN(), e: e, open: !p.end_date && !done, done: done };
   }
 
   function applyMetrics() {
@@ -1436,9 +1458,10 @@ body.auth-locked #appMain { display: none; }
 
   function renderStats() {
     var totalTasks = DATA.tasks.length;
+    var ideaN = ideaProjectCount();
     var cards = [{
       key: "projects", emoji: "🗂️", label: "전체 프로젝트",
-      num: DATA.projects.length, sub: "완료 " + doneProjectCount() + " · 업무 " + totalTasks + "건", cls: "st-projects"
+      num: DATA.projects.length, sub: "완료 " + doneProjectCount() + (ideaN ? " · 시작전 " + ideaN : "") + " · 업무 " + totalTasks + "건", cls: "st-projects"
     }].concat(STATUS_KEYS.map(function (k) {
       var num = countByStatus(k);
       return {
@@ -1533,12 +1556,32 @@ body.auth-locked #appMain { display: none; }
 
     var html = [];
     vis.forEach(function (p) {
-      var span = projectSpan(p);
       var done = isDoneProject(p);
       var tasks = tasksOf(p.id).slice().sort(function (a, b) {
         return ((Number(a.sort_order) || 0) - (Number(b.sort_order) || 0)) || (Number(a.id) - Number(b.id));
       });
       var collapsed = !!VIEW.collapsed[p.id];
+
+      // 💡 시작전(idea): 왼쪽 프로젝트명·배지만 표시, 오른쪽 시계열은 빈 행 (막대 없음)
+      if (isIdeaProject(p)) {
+        html.push(
+          '<div class="g-row g-proj is-idea" data-project="' + attr(p.id) + '" data-status="idea">' +
+            '<div class="g-left">' +
+              '<span class="g-toggle-spacer" aria-hidden="true"></span>' +
+              '<span class="g-picon" aria-hidden="true">' + escapeHtml(p.icon || "💡") + '</span>' +
+              '<span class="g-pname-wrap"><span class="g-pname">' + escapeHtml(p.name) + '</span><span class="g-pmeta-line"><span class="g-badge st-idea g-pbadge">💡 시작전</span><span class="g-pmeta">날짜 미정</span></span></span>' +
+              '<button type="button" class="g-pedit" data-edit-project="' + attr(p.id) + '" aria-label="' + attr(p.name) + ' 프로젝트 수정" title="프로젝트 수정">✎</button>' +
+            '</div>' +
+            '<div class="g-track g-proj-track" style="width:' + timelineW + 'px">' +
+              '<div class="g-today-band" style="left:' + todayLeft + 'px"></div>' +
+              '<div class="g-today" style="left:' + todayLeft + 'px"></div>' +
+            '</div>' +
+          '</div>'
+        );
+        return;
+      }
+
+      var span = projectSpan(p);
       var pleft = Math.max(0, (span.s - ds) * dw) + 2;
       var pwidth = Math.max(dw - 4, ((span.e - span.s + 1) * dw) - 4);
       var pEndLabel = span.open ? "진행 중" : (p.end_date ? fmtMD(span.e) : "완료");
@@ -1617,8 +1660,12 @@ body.auth-locked #appMain { display: none; }
 
   function renderFooter() {
     var dn = doneProjectCount();
+    var idn = ideaProjectCount();
+    var projParts = [];
+    if (dn) projParts.push("완료 <b>" + dn + "</b>" + (VIEW.hideDone ? " · 완료 숨김 중" : ""));
+    if (idn) projParts.push("시작전 <b>" + idn + "</b>");
     $("gFoot").innerHTML = "총 <b>" + DATA.projects.length + "</b>개 프로젝트" +
-      (dn ? " (완료 <b>" + dn + "</b>" + (VIEW.hideDone ? " · 완료 숨김 중" : "") + ")" : "") +
+      (projParts.length ? " (" + projParts.join(" · ") + ")" : "") +
       " · <b>" + DATA.tasks.length + "</b>개 업무 · 차트 기간 " +
       fmtYMD(VIEW.domainStart) + " ~ " + fmtYMD(VIEW.domainEnd) +
       " · 마지막 불러오기 <b>" + (DATA.loadedAt ? hhmmss(DATA.loadedAt) : "–") + "</b>" +
@@ -1711,7 +1758,11 @@ body.auth-locked #appMain { display: none; }
   function openTaskModal(id) {
     var t = id ? findTask(id) : null;
     var sel = $("tf-project");
-    sel.innerHTML = DATA.projects.map(function (p) {
+    // 💡 시작전(idea) 프로젝트는 업무를 고를 대상이 아니다 (단, 편집 중인 업무의 기존 소속은 유지)
+    var projOpts = DATA.projects.filter(function (p) {
+      return !isIdeaProject(p) || !!(t && t.project_id === p.id);
+    });
+    sel.innerHTML = projOpts.map(function (p) {
       return '<option value="' + attr(p.id) + '">' + escapeHtml((p.icon ? p.icon + " " : "") + p.name) + '</option>';
     }).join("");
     setMsg($("tf-msg"), "", "");
@@ -1740,7 +1791,7 @@ body.auth-locked #appMain { display: none; }
     } else {
       $("taskModalTitle").textContent = "새 업무";
       $("tf-id").value = "";
-      var pid = (DATA.projects[0] && DATA.projects[0].id) || "";
+      var pid = (projOpts[0] && projOpts[0].id) || "";
       sel.value = pid;
       $("tf-title").value = "";
       $("tf-status").value = "planned";
@@ -1788,19 +1839,30 @@ body.auth-locked #appMain { display: none; }
     if (p) delBtn.setAttribute("data-id", p.id);
     else delBtn.removeAttribute("data-id");
     var compBtn = $("pf-complete");
-    compBtn.hidden = !p;
     compBtn.disabled = false;
-    if (p) {
-      var pDone = isDoneProject(p);
-      compBtn.setAttribute("data-id", p.id);
-      compBtn.textContent = pDone ? "↩ 진행 중으로 재개" : "✅ 프로젝트 완료 처리";
-      compBtn.classList.toggle("is-reopen", pDone);
-      compBtn.title = pDone ? "완료 상태를 풀고 진행 중(active)으로 되돌립니다" : "상태를 완료(done)로 바꾸고 종료일이 비어 있으면 오늘로 채웁니다";
-    } else {
-      compBtn.removeAttribute("data-id");
-    }
+    if (p) compBtn.setAttribute("data-id", p.id);
+    else compBtn.removeAttribute("data-id");
+    syncProjStatusUI();
     $("projModal").hidden = false;
     setTimeout(function () { $(p ? "pf-name" : "pf-id").focus(); }, 30);
+  }
+
+  // 프로젝트 모달: 선택한 상태에 맞춰 시작일·종료일 라벨과 완료 버튼 표시를 조정
+  function syncProjStatusUI() {
+    var status = $("pf-status").value;
+    var idea = status === "idea";
+    var editing = $("pf-id").readOnly;
+    $("pf-start").required = !idea;
+    $("pf-start-lbl").textContent = idea ? "시작일 (비워도 됨)" : "시작일";
+    $("pf-end-lbl").textContent = idea ? "종료일 (선택)" : "종료일 (비우면 진행 중)";
+    var compBtn = $("pf-complete");
+    if (!editing || idea) { compBtn.hidden = true; return; }
+    var p = findProject($("pf-id").value);
+    var pDone = isDoneProject(p);
+    compBtn.hidden = false;
+    compBtn.textContent = pDone ? "↩ 진행 중으로 재개" : "✅ 프로젝트 완료 처리";
+    compBtn.classList.toggle("is-reopen", pDone);
+    compBtn.title = pDone ? "완료 상태를 풀고 진행 중(active)으로 되돌립니다" : "상태를 완료(done)로 바꾸고 종료일이 비어 있으면 오늘로 채웁니다";
   }
 
   /* ================= 액션 ================= */
@@ -1954,6 +2016,8 @@ body.auth-locked #appMain { display: none; }
 
     $("btnNewTask").addEventListener("click", function () {
       if (!DATA.projects.length) { toast("먼저 프로젝트를 추가해 주세요."); openProjectModal(null); return; }
+      var workable = DATA.projects.filter(function (p) { return !isIdeaProject(p); });
+      if (!workable.length) { toast("💡 시작전 프로젝트만 있습니다. 먼저 진행 중 프로젝트가 필요합니다."); openProjectModal(null); return; }
       openTaskModal(null);
     });
     $("btnNewProject").addEventListener("click", function () { openProjectModal(null); });
@@ -2099,6 +2163,15 @@ body.auth-locked #appMain { display: none; }
     });
 
     // 프로젝트 폼
+    $("pf-status").addEventListener("change", function () {
+      if (this.value === "idea") {
+        if ($("pf-start").value === todayStr()) $("pf-start").value = "";
+      } else if (!$("pf-start").value) {
+        $("pf-start").value = todayStr();
+      }
+      syncProjStatusUI();
+    });
+
     $("projForm").addEventListener("submit", function (e) {
       e.preventDefault();
       var idVal = $("pf-id").value.trim();
@@ -2108,16 +2181,17 @@ body.auth-locked #appMain { display: none; }
         icon: $("pf-icon").value.trim(),
         color: $("pf-color").value || "#2563eb",
         sort_order: parseInt($("pf-sort").value, 10) || 0,
-        start_date: $("pf-start").value,
+        start_date: $("pf-start").value || null,
         end_date: $("pf-end").value || null,
         status: $("pf-status").value,
         description: $("pf-desc").value.trim()
       };
       if (!editing && !/^[a-z0-9][a-z0-9_-]{0,31}$/.test(idVal)) { setMsg($("pf-msg"), "err", "프로젝트 ID는 영문 소문자·숫자·-·_ 로 입력해 주세요. (예: swing)"); return; }
       if (!payload.name) { setMsg($("pf-msg"), "err", "프로젝트 이름을 입력해 주세요."); return; }
-      if (!payload.start_date) { setMsg($("pf-msg"), "err", "시작일을 입력해 주세요."); return; }
+      if (payload.status !== "idea" && !payload.start_date) { setMsg($("pf-msg"), "err", "시작일을 입력해 주세요."); return; }
+      if (payload.status === "idea" && !payload.start_date) payload.end_date = null;
       if (payload.status === "done" && !payload.end_date) payload.end_date = completionEndDate(payload.start_date);
-      if (payload.end_date && payload.end_date < payload.start_date) { setMsg($("pf-msg"), "err", "종료일은 시작일보다 빠를 수 없습니다."); return; }
+      if (payload.start_date && payload.end_date && payload.end_date < payload.start_date) { setMsg($("pf-msg"), "err", "종료일은 시작일보다 빠를 수 없습니다."); return; }
       if (!editing) payload.id = idVal;
       var btn = $("pf-save");
       btn.disabled = true;
