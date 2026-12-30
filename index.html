@@ -830,6 +830,228 @@ body.auth-locked #appMain { display: none; }
 }
 @media (prefers-color-scheme: dark) { #toast { background: #f8fafc; color: #0f172a; } }
 
+/* ===== 메인 메뉴 탭 (📊 개발 일정 / 📌 대화 노트) ===== */
+.main-menu {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 20px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.main-menu::-webkit-scrollbar { display: none; }
+.mm-tab {
+  appearance: none;
+  border: 1px solid rgb(37 99 235 / .28);
+  background: rgb(255 255 255 / .58);
+  color: #1e3a8a;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.mm-tab:hover { background: #fff; }
+.mm-tab:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+.mm-tab.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+  box-shadow: 0 2px 8px rgb(37 99 235 / .35);
+}
+.mm-tab.active:hover { background: #1d4ed8; }
+@media (prefers-color-scheme: dark) {
+  .mm-tab { background: rgb(255 255 255 / .07); border-color: rgb(96 165 250 / .4); color: #bfdbfe; }
+  .mm-tab:hover { background: rgb(255 255 255 / .14); }
+  .mm-tab.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
+  .mm-tab.active:hover { background: #1d4ed8; }
+}
+body.auth-locked #mainMenu { display: none; }
+@media (max-width: 720px) {
+  .main-menu { padding: 0 12px 8px; gap: 6px; }
+  .mm-tab { font-size: 12.5px; padding: 7px 12px; }
+}
+
+/* ===== 뷰 페인 (display:contents → .wrap flex 레이아웃 그대로 유지) ===== */
+.view-pane { display: contents; }
+
+/* ===== 📌 대화 노트 ===== */
+.notes-panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 13px 16px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.notes-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.notes-title-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 14px; min-width: 0; }
+.notes-summary { font-size: 12px; font-weight: 700; color: var(--quiet); line-height: 1.5; }
+.notes-summary b { color: var(--text); }
+.notes-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.notes-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 340px; min-width: 0; }
+.note-chip {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--fill);
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.note-chip:hover { border-color: var(--blue); color: var(--blue); }
+.note-chip:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.note-chip.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+.note-chip .chip-n { opacity: .78; font-weight: 700; margin-left: 2px; }
+.notes-search { flex: 0 1 300px; min-width: 190px; display: flex; }
+.notes-search input {
+  width: 100%;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  min-width: 0;
+}
+.notes-search input::placeholder { color: var(--faint); font-weight: 600; }
+.notes-search input:focus { outline: 2px solid var(--blue); border-color: transparent; }
+
+.notes-grid { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.notes-empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  background: var(--card);
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+}
+.note-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.note-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-width: 0; }
+.note-title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.note-title { margin: 0; font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; overflow-wrap: anywhere; }
+.note-meta { font-size: 11.5px; font-weight: 700; color: var(--faint); line-height: 1.4; }
+.note-meta b { color: var(--quiet); }
+.note-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 0 0 auto; }
+.note-card-actions .btn { font-size: 12px; padding: 5px 10px; }
+.note-block { border-radius: 12px; padding: 10px 12px 11px; border: 1px solid var(--border); min-width: 0; }
+.note-block-title {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  line-height: 1.4;
+}
+.note-count {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--quiet);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0 7px;
+  line-height: 1.55;
+}
+.note-rules { background: rgb(37 99 235 / .06); border-color: rgb(37 99 235 / .28); border-left: 4px solid var(--blue); }
+.note-rules .note-block-title { color: #1d4ed8; }
+.note-log { background: var(--fill); }
+.note-pending { background: rgb(245 158 11 / .08); border-color: rgb(245 158 11 / .32); border-left: 4px solid #F59E0B; }
+.note-pending .note-block-title { color: #B45309; }
+@media (prefers-color-scheme: dark) {
+  .note-rules { background: rgb(96 165 250 / .10); border-color: rgb(96 165 250 / .32); }
+  .note-rules .note-block-title { color: #93c5fd; }
+  .note-pending { background: rgb(251 191 36 / .09); border-color: rgb(251 191 36 / .30); }
+  .note-pending .note-block-title { color: #FCD34D; }
+}
+.note-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.62;
+  font-weight: 500;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.note-empty { font-size: 12.5px; font-weight: 600; color: var(--faint); }
+.note-log-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.note-log-item { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.note-date {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #1d4ed8;
+  background: rgb(37 99 235 / .10);
+  border-radius: 7px;
+  padding: 2px 7px;
+  line-height: 1.5;
+  white-space: nowrap;
+  margin-top: 1px;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-color-scheme: dark) {
+  .note-date { color: #93c5fd; background: rgb(96 165 250 / .16); }
+}
+.note-log-text { font-size: 12.8px; line-height: 1.6; font-weight: 500; min-width: 0; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.note-modal-card { max-width: 680px; }
+.note-modal-card .field textarea { line-height: 1.55; }
+.note-form-hint { font-size: 11px; font-weight: 600; color: var(--faint); line-height: 1.45; }
+@media (max-width: 720px) {
+  .notes-panel { padding: 12px 12px 12px; border-radius: 16px; }
+  .notes-actions { width: 100%; }
+  .chip-row { flex: 1 1 100%; }
+  .notes-search { flex: 1 1 100%; min-width: 0; }
+  .note-card { padding: 12px 12px 13px; border-radius: 16px; }
+  .note-title { font-size: 15px; }
+  .note-card-actions { width: 100%; }
+  .note-text { font-size: 12.5px; }
+  .note-log-text { font-size: 12px; }
+  .note-date { font-size: 10.5px; padding: 2px 6px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
 }
@@ -846,9 +1068,14 @@ body.auth-locked #appMain { display: none; }
       </div>
     </div>
   </div>
+  <nav class="main-menu" id="mainMenu" role="tablist" aria-label="주요 메뉴">
+    <button type="button" class="mm-tab active" data-menu="gantt" role="tab" aria-selected="true" aria-controls="viewGantt" id="tabGantt">📊 개발 일정</button>
+    <button type="button" class="mm-tab" data-menu="notes" role="tab" aria-selected="false" aria-controls="viewNotes" id="tabNotes">📌 대화 노트</button>
+  </nav>
 </header>
 
 <main class="wrap" id="appMain">
+<div class="view-pane" id="viewGantt" role="tabpanel" aria-labelledby="tabGantt">
   <section class="page-header ph-hero" id="pageHeader" aria-label="페이지 안내">
     <nav class="ph-crumbs" aria-label="현재 위치"><span>🏠 jskim.kr</span><span>›</span><b>🛠️ 개발일정 보드</b></nav>
     <h2 class="ph-title">🛠️ 개발일정 총괄 보드</h2>
@@ -893,6 +1120,37 @@ body.auth-locked #appMain { display: none; }
     </div>
     <div class="g-foot" id="gFoot"></div>
   </section>
+</div>
+
+<div class="view-pane" id="viewNotes" role="tabpanel" aria-labelledby="tabNotes" hidden>
+  <section class="page-header ph-hero" id="notesHeader" aria-label="페이지 안내">
+    <nav class="ph-crumbs" aria-label="현재 위치"><span>🏠 jskim.kr</span><span>›</span><b>📌 대화 노트</b></nav>
+    <h2 class="ph-title">📌 대화 노트</h2>
+    <p class="ph-sub">프로젝트별로 <b>확정된 기준 · 원칙</b>, <b>날짜별 결정 로그</b>, <b>보류 / 다음 할 일</b>을 한곳에 정리합니다. 카드의 <b>수정</b>·<b>로그 한 줄 추가</b>로 어드민이 바로 고치고 저장할 수 있고, 비로그인 상태에서는 기존처럼 관리자 로그인 화면만 보입니다.</p>
+  </section>
+
+  <section class="notes-panel" aria-label="대화 노트 요약 및 필터">
+    <div class="notes-head">
+      <div class="notes-title-wrap">
+        <h3 class="g-title">📌 프로젝트별 정리 카드</h3>
+        <div class="notes-summary" id="notesSummary">불러오는 중…</div>
+      </div>
+      <div class="notes-actions">
+        <button type="button" class="btn ghost" id="btnNotesReload" title="Supabase에서 다시 불러오기">🔄 새로고침</button>
+        <button type="button" class="btn primary" id="btnNewNote">+ 새 노트 추가</button>
+      </div>
+    </div>
+    <div class="notes-controls">
+      <div class="chip-row" id="noteFilterChips" role="group" aria-label="프로젝트 필터"></div>
+      <label class="notes-search">
+        <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">키워드 검색</span>
+        <input type="search" id="noteSearch" placeholder="🔍 키워드 검색 (원칙 · 로그 · 할 일)" autocomplete="off" maxlength="80">
+      </label>
+    </div>
+  </section>
+
+  <section class="notes-grid" id="notesGrid" aria-live="polite" aria-label="프로젝트별 대화 노트 카드"></section>
+</div>
 </main>
 
 <section id="authGate" class="gate" hidden aria-label="관리자 전용 안내">
@@ -1017,6 +1275,57 @@ body.auth-locked #appMain { display: none; }
   </div>
 </div>
 
+<!-- 대화 노트 수정/추가 모달 -->
+<div class="modal" id="noteModal" hidden role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+  <div class="modal-card note-modal-card">
+    <div class="modal-head">
+      <h3 id="noteModalTitle">대화 노트 수정</h3>
+      <button type="button" class="modal-x" data-close="noteModal" aria-label="닫기">✕</button>
+    </div>
+    <form id="noteForm" class="form">
+      <input type="hidden" id="nf-id">
+      <div class="field-row">
+        <label class="field"><span>프로젝트 키 (영문 소문자·숫자·_)</span><input id="nf-key" type="text" maxlength="40" placeholder="예: pullback" pattern="[a-z0-9][a-z0-9_\-]*" required></label>
+        <label class="field" style="flex:0 0 110px"><span>정렬 순서</span><input id="nf-sort" type="number" step="1" min="0" value="100"></label>
+      </div>
+      <label class="field"><span>표시 제목</span><input id="nf-title" type="text" maxlength="80" required placeholder="예: 📌 눌림목 스윙 매매"></label>
+      <label class="field"><span>✅ 확정된 기준 · 원칙 (줄바꿈 유지)</span><textarea id="nf-rules" rows="10" placeholder="• 확정된 원칙을 한 줄에 하나씩"></textarea></label>
+      <label class="field"><span>🗓️ 날짜별 결정 로그 — 한 줄에 하나씩 <code>YYYY-MM-DD | 내용</code></span><textarea id="nf-log" rows="7" placeholder="2026-12-30 | 결정 내용"></textarea></label>
+      <div class="note-form-hint">저장하면 최신 날짜가 카드 맨 위로 오게 정렬됩니다.</div>
+      <label class="field"><span>⏳ 보류 / 다음 할 일 (줄바꿈 유지)</span><textarea id="nf-pending" rows="5" placeholder="• 보류·다음 할 일을 한 줄에 하나씩"></textarea></label>
+      <div class="form-msg" id="nf-msg" role="status"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn danger" id="nf-delete">노트 삭제</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn ghost" data-close="noteModal">취소</button>
+        <button type="submit" class="btn primary" id="nf-save">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 결정 로그 한 줄 추가 모달 -->
+<div class="modal" id="noteLogModal" hidden role="dialog" aria-modal="true" aria-labelledby="noteLogModalTitle">
+  <div class="modal-card narrow">
+    <div class="modal-head">
+      <h3 id="noteLogModalTitle">결정 로그 한 줄 추가</h3>
+      <button type="button" class="modal-x" data-close="noteLogModal" aria-label="닫기">✕</button>
+    </div>
+    <p class="modal-sub" id="noteLogSub">프로젝트 카드의 날짜별 결정 로그 맨 위에 추가됩니다.</p>
+    <form id="noteLogForm" class="form">
+      <input type="hidden" id="nl-id">
+      <label class="field"><span>날짜 (기본: 오늘 KST)</span><input id="nl-date" type="date" required></label>
+      <label class="field"><span>결정 내용 (한 줄)</span><textarea id="nl-text" rows="3" required maxlength="600" placeholder="예: 3·5일선 터치 이하 즉시 진입 유지 확정"></textarea></label>
+      <div class="form-msg" id="nl-msg" role="status"></div>
+      <div class="modal-foot">
+        <span class="spacer"></span>
+        <button type="button" class="btn ghost" data-close="noteLogModal">취소</button>
+        <button type="submit" class="btn primary" id="nl-save">추가</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
@@ -1043,9 +1352,10 @@ body.auth-locked #appMain { display: none; }
   var STATUS_KEYS = ["coding", "planned", "waiting", "hold", "done"];
   var PRIORITY_LABEL = { high: "높음", mid: "보통", low: "낮음" };
 
-  var DATA = { projects: [], tasks: [], loadedAt: null };
-  var VIEW = { unit: "day", dayW: 46, leftW: 330, domainStart: 0, domainEnd: 0, collapsed: {}, rendered: false, hideDone: false };
-  var STATE = { session: null, perm: null, lastRefreshAt: 0, refreshInFlight: null, keepAliveTimer: null };
+  var DATA = { projects: [], tasks: [], notes: [], notesError: null, loadedAt: null };
+  var VIEW = { unit: "day", dayW: 46, leftW: 330, domainStart: 0, domainEnd: 0, collapsed: {}, rendered: false, hideDone: false, notesFilter: "all", notesQuery: "" };
+  var STATE = { session: null, perm: null, lastRefreshAt: 0, refreshInFlight: null, keepAliveTimer: null, menu: "gantt" };
+  var NOTE_MENU_KEY = "dev_board_menu_v1";
 
   /* ================= 유틸 ================= */
   function $(id) { return document.getElementById(id); }
@@ -1300,9 +1610,11 @@ body.auth-locked #appMain { display: none; }
       return loadData().then(function () {
         VIEW.rendered = false;
         renderAll({ initialScroll: true });
+        if (initialMenu() === "notes") setMenu("notes");
       }).catch(function (err) {
         toast("⚠️ 데이터를 불러오지 못했습니다: " + (err && err.message ? err.message : ""));
         renderAll({ initialScroll: true });
+        if (initialMenu() === "notes") setMenu("notes");
       });
     }).catch(function () {
       clearAuthAndGate("⚠️ 권한 확인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
@@ -1352,15 +1664,18 @@ body.auth-locked #appMain { display: none; }
   function loadData() {
     return Promise.all([
       adminFetch("/rest/v1/dev_projects?select=*&order=sort_order.asc,id.asc"),
-      adminFetch("/rest/v1/dev_tasks?select=*&order=project_id.asc,sort_order.asc,id.asc")
+      adminFetch("/rest/v1/dev_tasks?select=*&order=project_id.asc,sort_order.asc,id.asc"),
+      adminFetch("/rest/v1/dev_notes?select=*&order=sort_order.asc,id.asc")
     ]).then(function (rs) {
       if (!rs[0].ok || !rs[1].ok) {
         return readError(!rs[0].ok ? rs[0] : rs[1]).then(function (m) { throw new Error(m); });
       }
-      return Promise.all([rs[0].json(), rs[1].json()]);
+      return Promise.all([rs[0].json(), rs[1].json(), rs[2].ok ? rs[2].json() : Promise.resolve(null), rs[2].ok ? Promise.resolve(null) : readError(rs[2])]);
     }).then(function (arr) {
       DATA.projects = arr[0] || [];
       DATA.tasks = arr[1] || [];
+      if (arr[2]) { DATA.notes = arr[2]; DATA.notesError = null; }
+      else { DATA.notes = DATA.notes || []; DATA.notesError = "대화 노트(dev_notes)를 불러오지 못했습니다: " + (arr[3] || ""); }
       DATA.loadedAt = new Date();
     });
   }
@@ -1720,6 +2035,231 @@ body.auth-locked #appMain { display: none; }
     updateRangeLabel();
   }
 
+  /* ================= 메인 메뉴 (📊 개발 일정 / 📌 대화 노트) ================= */
+  function setMenu(menu, opts) {
+    opts = opts || {};
+    if (menu !== "notes") menu = "gantt";
+    if (menu === STATE.menu && !opts.force) {
+      if (!opts.noHash) {
+        try {
+          var sameH = menu === "notes" ? "#notes" : "#gantt";
+          if (location.hash !== sameH) history.replaceState(null, "", sameH);
+        } catch (e) {}
+      }
+      return;
+    }
+    STATE.menu = menu;
+    var vg = $("viewGantt"), vn = $("viewNotes");
+    if (vg) vg.hidden = menu !== "gantt";
+    if (vn) vn.hidden = menu !== "notes";
+    var tabs = document.querySelectorAll("#mainMenu [data-menu]");
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute("data-menu") === menu;
+      tabs[i].classList.toggle("active", on);
+      tabs[i].setAttribute("aria-selected", on ? "true" : "false");
+    }
+    try { localStorage.setItem(NOTE_MENU_KEY, menu); } catch (e) {}
+    if (!opts.noHash) {
+      try {
+        var h = menu === "notes" ? "#notes" : "#gantt";
+        if (location.hash !== h) history.replaceState(null, "", h);
+      } catch (e) {}
+    }
+    if (document.body.classList.contains("auth-locked")) return;
+    if (menu === "notes") renderNotes();
+    else if (VIEW.rendered) renderAll({ keepAnchor: true });
+  }
+  function initialMenu() {
+    try {
+      if (location.hash === "#notes") return "notes";
+      if (location.hash === "#gantt") return "gantt";
+      if (localStorage.getItem(NOTE_MENU_KEY) === "notes") return "notes";
+    } catch (e) {}
+    return "gantt";
+  }
+
+  /* ================= 📌 대화 노트 ================= */
+  function fmtKstDateTime(iso) {
+    var d = iso ? new Date(iso) : null;
+    if (!d || isNaN(d.getTime())) return "";
+    var k = new Date(d.getTime() + 9 * 3600 * 1000);
+    return k.getUTCFullYear() + "-" + pad2(k.getUTCMonth() + 1) + "-" + pad2(k.getUTCDate()) + " " + pad2(k.getUTCHours()) + ":" + pad2(k.getUTCMinutes());
+  }
+  function normalizeLog(log) {
+    if (!Array.isArray(log)) return [];
+    return log.filter(function (e) { return e && ((e.text != null && String(e.text).trim()) || (e.date != null && String(e.date).trim())); }).map(function (e) {
+      return { date: String(e.date == null ? "" : e.date).slice(0, 10), text: String(e.text == null ? "" : e.text) };
+    });
+  }
+  // 최신 날짜가 위로 (같은 날짜는 나중에 추가된 항목이 위로)
+  function sortedLog(log) {
+    return normalizeLog(log).map(function (e, i) { return { e: e, i: i }; }).sort(function (a, b) {
+      if (a.e.date !== b.e.date) return a.e.date < b.e.date ? 1 : -1;
+      return b.i - a.i;
+    }).map(function (x) { return x.e; });
+  }
+  // 편집용 오래된 날짜가 위로
+  function chronoLog(log) {
+    return normalizeLog(log).map(function (e, i) { return { e: e, i: i }; }).sort(function (a, b) {
+      if (a.e.date !== b.e.date) return a.e.date < b.e.date ? -1 : 1;
+      return a.i - b.i;
+    }).map(function (x) { return x.e; });
+  }
+  function findNote(id) {
+    for (var i = 0; i < DATA.notes.length; i++) if (Number(DATA.notes[i].id) === Number(id)) return DATA.notes[i];
+    return null;
+  }
+  function findNoteByKey(key) {
+    for (var i = 0; i < DATA.notes.length; i++) if (DATA.notes[i].project_key === key) return DATA.notes[i];
+    return null;
+  }
+  function noteMatches(n, query) {
+    if (!query) return true;
+    var hay = [n.project_title || "", n.project_key || "", n.confirmed_rules || "", n.pending_items || ""].join("\n") + "\n" +
+      normalizeLog(n.decision_log).map(function (e) { return e.date + " " + e.text; }).join("\n");
+    return hay.toLowerCase().indexOf(query.toLowerCase()) !== -1;
+  }
+  function activeNotes() {
+    var q = String(VIEW.notesQuery || "").trim();
+    return DATA.notes.filter(function (n) {
+      if (VIEW.notesFilter !== "all" && n.project_key !== VIEW.notesFilter) return false;
+      return noteMatches(n, q);
+    });
+  }
+  function renderNotesSummary(shown) {
+    var el = $("notesSummary");
+    if (!el) return;
+    var totalLogs = 0, latest = null;
+    DATA.notes.forEach(function (n) {
+      totalLogs += normalizeLog(n.decision_log).length;
+      if (n.updated_at && (!latest || new Date(n.updated_at) > new Date(latest))) latest = n.updated_at;
+    });
+    var bits = ["카드 <b>" + DATA.notes.length + "</b>개", "결정 로그 <b>" + totalLogs + "</b>건"];
+    if (shown !== DATA.notes.length) bits.push("표시 <b>" + shown + "</b>개");
+    if (latest) bits.push("최근 갱신 <b>" + escapeHtml(fmtKstDateTime(latest)) + " KST</b>");
+    el.innerHTML = bits.join(" · ");
+  }
+  function renderNoteChips() {
+    var el = $("noteFilterChips");
+    if (!el) return;
+    var allOn = VIEW.notesFilter === "all";
+    var html = ['<button type="button" class="note-chip' + (allOn ? " active" : "") + '" data-note-chip="all" aria-pressed="' + allOn + '">전체<span class="chip-n">' + DATA.notes.length + '</span></button>'];
+    DATA.notes.forEach(function (n) {
+      var on = VIEW.notesFilter === n.project_key;
+      html.push('<button type="button" class="note-chip' + (on ? " active" : "") + '" data-note-chip="' + attr(n.project_key) + '" aria-pressed="' + on + '" title="' + attr(n.project_title) + '">' + escapeHtml(n.project_title) + '</button>');
+    });
+    el.innerHTML = html.join("");
+  }
+  function renderNotesGrid(list) {
+    var el = $("notesGrid");
+    if (!el) return;
+    if (DATA.notesError) {
+      el.innerHTML = '<div class="notes-empty">⚠️ ' + escapeHtml(DATA.notesError) + '</div>';
+      return;
+    }
+    if (!DATA.notes.length) {
+      el.innerHTML = '<div class="notes-empty">등록된 대화 노트가 없습니다. <b>+ 새 노트 추가</b>로 첫 카드를 만들어 보세요.</div>';
+      return;
+    }
+    if (!list.length) {
+      el.innerHTML = '<div class="notes-empty">조건에 맞는 카드가 없습니다. 다른 키워드로 검색하거나 필터를 <b>전체</b>로 바꿔 보세요.</div>';
+      return;
+    }
+    el.innerHTML = list.map(function (n) {
+      var logs = sortedLog(n.decision_log);
+      var logsHtml = logs.length
+        ? '<ol class="note-log-list">' + logs.map(function (e) {
+            return '<li class="note-log-item"><span class="note-date">' + escapeHtml(e.date) + '</span><span class="note-log-text">' + escapeHtml(e.text) + '</span></li>';
+          }).join("") + '</ol>'
+        : '<div class="note-empty">아직 기록된 결정 로그가 없습니다.</div>';
+      var rulesHtml = n.confirmed_rules && String(n.confirmed_rules).trim()
+        ? '<div class="note-text">' + escapeHtml(n.confirmed_rules) + '</div>'
+        : '<div class="note-empty">확정된 기준·원칙이 비어 있습니다.</div>';
+      var pendHtml = n.pending_items && String(n.pending_items).trim()
+        ? '<div class="note-text">' + escapeHtml(n.pending_items) + '</div>'
+        : '<div class="note-empty">보류·다음 할 일이 비어 있습니다.</div>';
+      return '<article class="note-card" data-note-key="' + attr(n.project_key) + '" data-note-id="' + attr(n.id) + '">' +
+        '<div class="note-card-head">' +
+          '<div class="note-title-wrap">' +
+            '<h4 class="note-title">' + escapeHtml(n.project_title) + '</h4>' +
+            '<div class="note-meta">갱신 <b>' + escapeHtml(fmtKstDateTime(n.updated_at) || "–") + ' KST</b>' + (n.updated_by ? ' · ' + escapeHtml(n.updated_by) : '') + '</div>' +
+          '</div>' +
+          '<div class="note-card-actions">' +
+            '<button type="button" class="btn" data-note-log="' + attr(n.id) + '">＋ 로그 한 줄 추가</button>' +
+            '<button type="button" class="btn" data-note-edit="' + attr(n.id) + '">✎ 수정</button>' +
+          '</div>' +
+        '</div>' +
+        '<section class="note-block note-rules" aria-label="확정된 기준·원칙">' +
+          '<h5 class="note-block-title">✅ 확정된 기준 · 원칙</h5>' + rulesHtml +
+        '</section>' +
+        '<section class="note-block note-log" aria-label="날짜별 결정 로그">' +
+          '<h5 class="note-block-title">🗓️ 날짜별 결정 로그 <span class="note-count">' + logs.length + '건</span></h5>' + logsHtml +
+        '</section>' +
+        '<section class="note-block note-pending" aria-label="보류·다음 할 일">' +
+          '<h5 class="note-block-title">⏳ 보류 / 다음 할 일</h5>' + pendHtml +
+        '</section>' +
+      '</article>';
+    }).join("");
+  }
+  function renderNotes() {
+    if (VIEW.notesFilter !== "all" && !findNoteByKey(VIEW.notesFilter)) VIEW.notesFilter = "all";
+    var list = activeNotes();
+    renderNotesSummary(list.length);
+    renderNoteChips();
+    renderNotesGrid(list);
+  }
+
+  /* ================= 대화 노트 모달 ================= */
+  function parseNoteLogText(text) {
+    var lines = String(text || "").split(/\r?\n/);
+    var out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      var idx = line.indexOf("|");
+      if (idx < 0) return { error: (i + 1) + "번째 줄: 날짜와 내용을 'YYYY-MM-DD | 내용' 형식으로 구분해 주세요." };
+      var date = line.slice(0, idx).trim();
+      var body = line.slice(idx + 1).trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: (i + 1) + "번째 줄: 날짜는 YYYY-MM-DD 형식이어야 합니다." };
+      if (!body) return { error: (i + 1) + "번째 줄: 결정 내용이 비어 있습니다." };
+      out.push({ date: date, text: body });
+    }
+    return { entries: out };
+  }
+  function openNoteModal(id) {
+    var n = id ? findNote(id) : null;
+    $("noteModalTitle").textContent = n ? "대화 노트 수정" : "새 대화 노트";
+    var keyEl = $("nf-key");
+    if (n) { keyEl.value = n.project_key; keyEl.readOnly = true; keyEl.classList.add("readonly"); }
+    else { keyEl.value = ""; keyEl.readOnly = false; keyEl.classList.remove("readonly"); }
+    $("nf-id").value = n ? n.id : "";
+    $("nf-title").value = n ? (n.project_title || "") : "";
+    $("nf-sort").value = n ? (n.sort_order == null ? 100 : n.sort_order) : (DATA.notes.reduce(function (m, x) { return Math.max(m, Number(x.sort_order) || 0); }, 0) + 10);
+    $("nf-rules").value = n ? (n.confirmed_rules || "") : "";
+    $("nf-log").value = n ? chronoLog(n.decision_log).map(function (e) { return e.date + " | " + e.text; }).join("\n") : "";
+    $("nf-pending").value = n ? (n.pending_items || "") : "";
+    var del = $("nf-delete");
+    del.hidden = !n;
+    del.disabled = false;
+    if (n) del.setAttribute("data-id", n.id); else del.removeAttribute("data-id");
+    setMsg($("nf-msg"), "", "");
+    $("noteModal").hidden = false;
+    setTimeout(function () { $(n ? "nf-title" : "nf-key").focus(); }, 30);
+  }
+  function openNoteLogModal(id) {
+    var n = findNote(id);
+    if (!n) return;
+    $("nl-id").value = n.id;
+    $("noteLogSub").textContent = "'" + n.project_title + "' 카드의 날짜별 결정 로그 맨 위에 추가됩니다.";
+    $("nl-date").value = todayStr();
+    $("nl-text").value = "";
+    var sb = $("nl-save");
+    sb.disabled = false;
+    setMsg($("nl-msg"), "", "");
+    $("noteLogModal").hidden = false;
+    setTimeout(function () { $("nl-text").focus(); }, 30);
+  }
+
   /* ================= 접기 상태 ================= */
   function loadCollapsed() {
     try { VIEW.collapsed = JSON.parse(localStorage.getItem(COLLAPSE_KEY) || "{}") || {}; } catch (e) { VIEW.collapsed = {}; }
@@ -1931,7 +2471,7 @@ body.auth-locked #appMain { display: none; }
       if (e.target.classList && e.target.classList.contains("modal")) closeModal(e.target.id);
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") { closeModal("authModal"); closeModal("taskModal"); closeModal("projModal"); }
+      if (e.key === "Escape") { closeModal("authModal"); closeModal("taskModal"); closeModal("projModal"); closeModal("noteModal"); closeModal("noteLogModal"); }
     });
 
     // 로그인
@@ -2261,12 +2801,157 @@ body.auth-locked #appMain { display: none; }
       });
     });
 
+    // 메인 메뉴 탭 (📊 개발 일정 / 📌 대화 노트)
+    $("mainMenu").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-menu]");
+      if (!b) return;
+      setMenu(b.getAttribute("data-menu"));
+    });
+    window.addEventListener("hashchange", function () {
+      var m = location.hash === "#notes" ? "notes" : "gantt";
+      if (m !== STATE.menu) setMenu(m, { noHash: true });
+    });
+
+    // 대화 노트: 검색 · 필터 · 새로고침 · 새 노트
+    var noteSearchTimer = null;
+    $("noteSearch").addEventListener("input", function () {
+      var v = this.value;
+      clearTimeout(noteSearchTimer);
+      noteSearchTimer = setTimeout(function () { VIEW.notesQuery = v; renderNotes(); }, 120);
+    });
+    $("noteFilterChips").addEventListener("click", function (e) {
+      var c = e.target.closest("[data-note-chip]");
+      if (!c) return;
+      VIEW.notesFilter = c.getAttribute("data-note-chip") || "all";
+      renderNotes();
+    });
+    $("btnNewNote").addEventListener("click", function () { openNoteModal(null); });
+    $("btnNotesReload").addEventListener("click", function () {
+      var btn = this;
+      btn.disabled = true;
+      loadData().then(function () {
+        btn.disabled = false;
+        renderNotes();
+        toast("Supabase에서 대화 노트를 다시 불러왔습니다.");
+      }).catch(function (err) {
+        btn.disabled = false;
+        renderNotes();
+        toast("⚠️ 불러오기 실패: " + (err && err.message ? err.message : ""));
+      });
+    });
+    $("notesGrid").addEventListener("click", function (e) {
+      var eb = e.target.closest("[data-note-edit]");
+      if (eb) { openNoteModal(Number(eb.getAttribute("data-note-edit"))); return; }
+      var lb = e.target.closest("[data-note-log]");
+      if (lb) { openNoteLogModal(Number(lb.getAttribute("data-note-log"))); return; }
+    });
+
+    // 대화 노트 수정/추가 폼
+    $("noteForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var id = $("nf-id").value;
+      var keyVal = $("nf-key").value.trim();
+      var parsed = parseNoteLogText($("nf-log").value);
+      var payload = {
+        project_title: $("nf-title").value.trim(),
+        sort_order: parseInt($("nf-sort").value, 10) || 0,
+        confirmed_rules: $("nf-rules").value.replace(/\s+$/, ""),
+        pending_items: $("nf-pending").value.replace(/\s+$/, ""),
+        updated_by: "JSK"
+      };
+      if (!id && !/^[a-z0-9][a-z0-9_-]{0,39}$/.test(keyVal)) { setMsg($("nf-msg"), "err", "프로젝트 키는 영문 소문자·숫자·_·- 로 입력해 주세요. (예: pullback)"); return; }
+      if (!payload.project_title) { setMsg($("nf-msg"), "err", "표시 제목을 입력해 주세요."); return; }
+      if (parsed.error) { setMsg($("nf-msg"), "err", parsed.error); return; }
+      payload.decision_log = parsed.entries;
+      var btn = $("nf-save");
+      btn.disabled = true;
+      setMsg($("nf-msg"), "", "저장 중...");
+      var req;
+      if (id) {
+        req = adminFetch("/rest/v1/dev_notes?id=eq." + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify(payload), prefer: "return=minimal" });
+      } else {
+        payload.project_key = keyVal;
+        req = adminFetch("/rest/v1/dev_notes", { method: "POST", body: JSON.stringify(payload), prefer: "return=minimal" });
+      }
+      req.then(function (res) {
+        if (!res.ok) return readError(res).then(function (m) {
+          if (/duplicate key/i.test(m)) m = "이미 같은 프로젝트 키의 노트가 있습니다.";
+          throw new Error(m);
+        });
+        return loadData();
+      }).then(function () {
+        btn.disabled = false;
+        closeModal("noteModal");
+        VIEW.notesFilter = "all";
+        renderNotes();
+        toast(id ? "대화 노트를 수정했습니다." : "새 대화 노트를 추가했습니다.");
+      }).catch(function (err) {
+        btn.disabled = false;
+        setMsg($("nf-msg"), "err", "저장 실패: " + (err && err.message ? err.message : "알 수 없는 오류"));
+      });
+    });
+
+    $("nf-delete").addEventListener("click", function () {
+      var id = this.getAttribute("data-id");
+      if (!id) return;
+      var n = findNote(id);
+      var label = n ? n.project_title : ("#" + id);
+      if (!window.confirm("대화 노트 '" + label + "'를 삭제할까요? 되돌릴 수 없습니다.")) return;
+      var btn = this;
+      btn.disabled = true;
+      setMsg($("nf-msg"), "", "삭제 중...");
+      adminFetch("/rest/v1/dev_notes?id=eq." + encodeURIComponent(id), { method: "DELETE" }).then(function (res) {
+        if (!res.ok) return readError(res).then(function (m) { throw new Error(m); });
+        return loadData();
+      }).then(function () {
+        btn.disabled = false;
+        closeModal("noteModal");
+        if (n && VIEW.notesFilter === n.project_key) VIEW.notesFilter = "all";
+        renderNotes();
+        toast("대화 노트를 삭제했습니다.");
+      }).catch(function (err) {
+        btn.disabled = false;
+        setMsg($("nf-msg"), "err", "삭제 실패: " + (err && err.message ? err.message : ""));
+      });
+    });
+
+    // 결정 로그 한 줄 추가 폼
+    $("noteLogForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var id = $("nl-id").value;
+      var n = findNote(id);
+      if (!n) { setMsg($("nl-msg"), "err", "노트를 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요."); return; }
+      var date = $("nl-date").value;
+      var text = $("nl-text").value.replace(/\s*\r?\n\s*/g, " ").trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { setMsg($("nl-msg"), "err", "날짜를 선택해 주세요."); return; }
+      if (!text) { setMsg($("nl-msg"), "err", "결정 내용을 입력해 주세요."); return; }
+      var nextLog = normalizeLog(n.decision_log).concat([{ date: date, text: text }]);
+      var btn = $("nl-save");
+      btn.disabled = true;
+      setMsg($("nl-msg"), "", "추가 중...");
+      adminFetch("/rest/v1/dev_notes?id=eq." + encodeURIComponent(id), {
+        method: "PATCH", body: JSON.stringify({ decision_log: nextLog, updated_by: "JSK" }), prefer: "return=minimal"
+      }).then(function (res) {
+        if (!res.ok) return readError(res).then(function (m) { throw new Error(m); });
+        return loadData();
+      }).then(function () {
+        btn.disabled = false;
+        closeModal("noteLogModal");
+        renderNotes();
+        toast("결정 로그를 추가했습니다.");
+      }).catch(function (err) {
+        btn.disabled = false;
+        setMsg($("nl-msg"), "err", "추가 실패: " + (err && err.message ? err.message : "알 수 없는 오류"));
+      });
+    });
+
     // 창 크기 변경 → 다시 계산 (현재 좌측 날짜 유지)
     var resizeTimer = null;
     window.addEventListener("resize", function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
         if (document.body.classList.contains("auth-locked")) return;
+        if (STATE.menu !== "gantt") return;
         renderAll({ keepAnchor: true });
       }, 160);
     });
