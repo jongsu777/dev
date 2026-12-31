@@ -1052,6 +1052,35 @@ body.auth-locked #mainMenu { display: none; }
   .note-date { font-size: 10.5px; padding: 2px 6px; }
 }
 
+/* ===== 👥 회원·권한 관리 ===== */
+.members-msg { min-height: 16px; font-size: 12px; font-weight: 700; color: var(--quiet); line-height: 1.5; word-break: keep-all; }
+.members-msg.ok { color: #15803D; }
+.members-msg.err { color: #B91C1C; }
+@media (prefers-color-scheme: dark) { .members-msg.ok { color: #86EFAC; } .members-msg.err { color: #FCA5A5; } }
+.members-table-wrap { overflow-x: auto; border-top: 1px solid var(--border); padding-top: 8px; }
+.members-table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
+.members-table th { padding: 7px 8px; font-size: 11px; font-weight: 800; color: var(--quiet); border-bottom: 2px solid var(--border); white-space: nowrap; }
+.members-table td { padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.member-email { font-weight: 800; color: var(--text); word-break: break-all; }
+.member-new { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px; background: #fee2e2; color: #b91c1c; font-size: 10px; font-weight: 800; vertical-align: middle; }
+.member-meta { font-size: 11px; font-weight: 600; color: var(--quiet); margin-top: 2px; line-height: 1.45; }
+.member-meta b { color: var(--text); }
+.member-select { font: inherit; font-size: 12px; font-weight: 700; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text); cursor: pointer; }
+.member-checks { display: flex; flex-wrap: wrap; gap: 3px 9px; }
+.member-checks label { display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 700; color: var(--text); white-space: nowrap; cursor: pointer; }
+.member-checks input { margin: 0; cursor: pointer; }
+.member-cell-note { font-size: 10px; font-weight: 700; color: var(--faint); white-space: nowrap; }
+.member-save-btn { padding: 5px 11px; border-radius: 8px; border: none; background: var(--blue); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.member-save-btn:hover { background: #1d4ed8; }
+.member-save-btn:disabled { opacity: .55; cursor: wait; }
+.newmember-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-bottom: 1px solid var(--border); }
+.newmember-item:last-child { border-bottom: none; }
+.newmember-empty { padding: 16px; text-align: center; font-size: 12px; color: var(--quiet); font-weight: 600; }
+@media (max-width: 720px) {
+  .members-table { font-size: 11.5px; }
+  .members-table th, .members-table td { padding: 7px 6px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
 }
@@ -1071,6 +1100,7 @@ body.auth-locked #mainMenu { display: none; }
   <nav class="main-menu" id="mainMenu" role="tablist" aria-label="주요 메뉴">
     <button type="button" class="mm-tab active" data-menu="gantt" role="tab" aria-selected="true" aria-controls="viewGantt" id="tabGantt">📊 개발 일정</button>
     <button type="button" class="mm-tab" data-menu="notes" role="tab" aria-selected="false" aria-controls="viewNotes" id="tabNotes">📌 대화 노트</button>
+    <button type="button" class="mm-tab" data-menu="members" role="tab" aria-selected="false" aria-controls="viewMembers" id="tabMembers">👥 회원·권한 관리</button>
   </nav>
 </header>
 
@@ -1150,6 +1180,47 @@ body.auth-locked #mainMenu { display: none; }
   </section>
 
   <section class="notes-grid" id="notesGrid" aria-live="polite" aria-label="프로젝트별 대화 노트 카드"></section>
+</div>
+
+<div class="view-pane" id="viewMembers" role="tabpanel" aria-labelledby="tabMembers" hidden>
+  <section class="page-header ph-hero" aria-label="페이지 안내">
+    <nav class="ph-crumbs" aria-label="현재 위치"><span>🏠 jskim.kr</span><span>›</span><b>👥 회원·권한 관리</b></nav>
+    <h2 class="ph-title">👥 회원·권한 관리</h2>
+    <p class="ph-sub">가입 회원의 <b>상태(대기 · 승인 · 차단)</b>와 <b>등급(정회원 · 특별회원 · 관리자)</b>, 열람할 <b>보드(stock · bio · dev)</b>와 <b>주식보드 메뉴(경제지표 · 눌림목 · 스캘핑 · 일정)</b>를 정합니다. <b>저장</b> 후 서버에서 다시 불러와 실제 저장 상태를 확인합니다.</p>
+  </section>
+
+  <section class="notes-panel" aria-label="회원 목록">
+    <div class="notes-head">
+      <div class="notes-title-wrap">
+        <h3 class="g-title">👥 회원 목록</h3>
+        <div class="notes-summary" id="membersSummary">불러오는 중…</div>
+      </div>
+      <div class="notes-actions">
+        <label class="notes-search" style="flex:0 1 230px;min-width:150px">
+          <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">회원 이메일 검색</span>
+          <input type="search" id="memberSearch" placeholder="🔍 이메일 검색" autocomplete="off" maxlength="80">
+        </label>
+        <button type="button" class="btn ghost" id="btnMembersReload" title="Supabase에서 다시 불러오기">🔄 새로고침</button>
+      </div>
+    </div>
+    <div class="members-msg" id="membersMsg" role="status"></div>
+    <div class="members-table-wrap">
+      <table class="members-table" aria-label="회원·권한 관리 표">
+        <thead>
+          <tr>
+            <th>회원 · 가입 경로</th>
+            <th>가입일 / 최근 로그인</th>
+            <th>상태</th>
+            <th>등급</th>
+            <th>보드</th>
+            <th>주식보드 메뉴</th>
+            <th>저장</th>
+          </tr>
+        </thead>
+        <tbody id="membersTbody"></tbody>
+      </table>
+    </div>
+  </section>
 </div>
 </main>
 
@@ -1323,6 +1394,24 @@ body.auth-locked #mainMenu { display: none; }
         <button type="submit" class="btn primary" id="nl-save">추가</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- 🔔 신규 회원가입 알림 모달 (구 stock 어드민 팝업 → dev 이전) -->
+<div class="modal" id="newMemberModal" hidden role="dialog" aria-modal="true" aria-labelledby="newMemberTitle">
+  <div class="modal-card narrow">
+    <div class="modal-head">
+      <h3 id="newMemberTitle">🔔 신규 회원가입 안내</h3>
+      <button type="button" class="modal-x" id="newMemberCloseBtn" aria-label="닫기">✕</button>
+    </div>
+    <p class="modal-sub" id="newMemberSub"></p>
+    <div id="newMemberList"></div>
+    <div class="form-msg" id="newMemberMsg" role="status"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="newMemberAckBtn">확인(닫기)</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn primary" id="newMemberGoBtn">회원·권한 관리에서 승인하기</button>
+    </div>
   </div>
 </div>
 
@@ -1610,11 +1699,13 @@ body.auth-locked #mainMenu { display: none; }
       return loadData().then(function () {
         VIEW.rendered = false;
         renderAll({ initialScroll: true });
-        if (initialMenu() === "notes") setMenu("notes");
+        applyInitialMenu();
+        checkNewMembers();
       }).catch(function (err) {
         toast("⚠️ 데이터를 불러오지 못했습니다: " + (err && err.message ? err.message : ""));
         renderAll({ initialScroll: true });
-        if (initialMenu() === "notes") setMenu("notes");
+        applyInitialMenu();
+        checkNewMembers();
       });
     }).catch(function () {
       clearAuthAndGate("⚠️ 권한 확인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
@@ -1677,6 +1768,241 @@ body.auth-locked #mainMenu { display: none; }
       if (arr[2]) { DATA.notes = arr[2]; DATA.notesError = null; }
       else { DATA.notes = DATA.notes || []; DATA.notesError = "대화 노트(dev_notes)를 불러오지 못했습니다: " + (arr[3] || ""); }
       DATA.loadedAt = new Date();
+    });
+  }
+
+  /* ================= 👥 회원·권한 관리 (Supabase admin RPC) ================= */
+  var BOARD_KEYS = ["stock", "bio", "dev"];
+  var BOARD_LABELS = { stock: "주식보드", bio: "바이오로드맵", dev: "개발보드" };
+  var STOCK_TAB_KEYS = ["market", "swing", "scalp", "schedule"];
+  var STOCK_TAB_LABELS = { market: "경제지표", swing: "눌림목", scalp: "스캘핑", schedule: "일정" };
+  var MEMBER_STATUS_LABELS = { pending: "대기", approved: "승인", suspended: "차단" };
+  var MEMBER_TIER_LABELS = { regular: "정회원", special: "특별회원", admin: "관리자" };
+  var MEMBERS = { rows: [], loadedAt: null, query: "", busy: false };
+
+  function normArr(arr, allowed) {
+    var out = [];
+    (arr || []).forEach(function (x) {
+      var k = String(x == null ? "" : x).toLowerCase().trim();
+      if (k === "scalping") k = "scalp";
+      if (allowed.indexOf(k) !== -1 && out.indexOf(k) === -1) out.push(k);
+    });
+    return out;
+  }
+  function boardListLabel(arr) {
+    var n = normArr(arr, BOARD_KEYS);
+    return BOARD_KEYS.filter(function (k) { return n.indexOf(k) !== -1; }).map(function (k) { return BOARD_LABELS[k]; }).join("·") || "없음";
+  }
+  function tabListLabel(arr) {
+    var n = normArr(arr, STOCK_TAB_KEYS);
+    return STOCK_TAB_KEYS.filter(function (k) { return n.indexOf(k) !== -1; }).map(function (k) { return STOCK_TAB_LABELS[k]; }).join("·") || "없음";
+  }
+  function statusLabel(s) { return MEMBER_STATUS_LABELS[String(s || "").toLowerCase()] || String(s || "대기"); }
+  function tierLabel(t) { return MEMBER_TIER_LABELS[String(t || "").toLowerCase()] || String(t || "정회원"); }
+  function signupBoardLabel(b) {
+    var k = String(b || "").toLowerCase();
+    return BOARD_LABELS[k] ? (BOARD_LABELS[k] + " (" + k + ")") : "직접 입력/미상";
+  }
+  function rpcErrorText(r) {
+    if (!r) return "응답 없음";
+    var d = r.data;
+    if (d && typeof d === "object") return d.message || d.hint || d.error_description || d.error || d.msg || ("HTTP " + r.status);
+    if (typeof d === "string" && d.trim()) return d.trim().slice(0, 200);
+    return "HTTP " + r.status;
+  }
+  function adminRpc(path, payload) {
+    return adminFetch(path, { method: "POST", body: JSON.stringify(payload || {}) }).then(function (res) {
+      return res.text().then(function (t) {
+        var data = null;
+        if (t) { try { data = JSON.parse(t); } catch (e) { data = t; } }
+        return { ok: res.ok, status: res.status, data: data };
+      });
+    });
+  }
+
+  function loadMembers(opts) {
+    opts = opts || {};
+    var msg = $("membersMsg");
+    if (MEMBERS.busy && !opts.force) return Promise.resolve(false);
+    MEMBERS.busy = true;
+    if (!opts.silent) setMsg(msg, "", "회원 목록 불러오는 중...");
+    return adminRpc("/rest/v1/rpc/admin_list_members", {}).then(function (r) {
+      MEMBERS.busy = false;
+      if (!r.ok || !Array.isArray(r.data)) {
+        MEMBERS.rows = [];
+        setMsg(msg, "err", "회원 목록을 불러오지 못했습니다: " + rpcErrorText(r));
+        renderMembers();
+        return false;
+      }
+      MEMBERS.rows = r.data;
+      MEMBERS.loadedAt = new Date();
+      if (!opts.keepMsg) setMsg(msg, "ok", "조회 완료 · 총 " + r.data.length + "명 · 마지막 불러오기 " + hhmmss(MEMBERS.loadedAt));
+      renderMembers();
+      return true;
+    }).catch(function (err) {
+      MEMBERS.busy = false;
+      setMsg(msg, "err", "회원 목록을 불러오지 못했습니다: " + (err && err.message ? err.message : "네트워크 오류"));
+      renderMembers();
+      return false;
+    });
+  }
+
+  function renderMembersSummary() {
+    var el = $("membersSummary");
+    if (!el) return;
+    var rows = MEMBERS.rows || [];
+    var cnt = { pending: 0, approved: 0, suspended: 0 };
+    var unseen = 0;
+    rows.forEach(function (m) {
+      var s = String(m.status || "pending").toLowerCase();
+      if (cnt[s] == null) cnt[s] = 0;
+      cnt[s]++;
+      if (m.admin_seen === false) unseen++;
+    });
+    el.innerHTML = "전체 <b>" + rows.length + "</b>명 · 대기 <b>" + cnt.pending + "</b> · 승인 <b>" + cnt.approved +
+      "</b> · 차단 <b>" + cnt.suspended + "</b>" + (unseen ? " · 미확인 신규 <b>" + unseen + "</b>" : "");
+  }
+
+  function memberRowHtml(m) {
+    var uid = m.user_id || m.id;
+    var boards = normArr(m.allowed_boards, BOARD_KEYS);
+    var tabs = normArr(m.allowed_tabs, STOCK_TAB_KEYS);
+    var tier = String(m.tier || "regular").toLowerCase();
+    var status = String(m.status || "pending").toLowerCase();
+    if (MEMBER_TIER_LABELS[tier] == null) tier = "regular";
+    if (MEMBER_STATUS_LABELS[status] == null) status = "pending";
+    var newBadge = m.admin_seen === false ? '<span class="member-new">NEW</span>' : "";
+    var boardChecks = BOARD_KEYS.map(function (k) {
+      return '<label title="' + k + '"><input type="checkbox" data-board-cb="' + k + '"' + (boards.indexOf(k) !== -1 ? " checked" : "") + ' />' + BOARD_LABELS[k] + '</label>';
+    }).join("");
+    var tabChecks = STOCK_TAB_KEYS.map(function (k) {
+      return '<label title="' + k + '"><input type="checkbox" data-tab-cb="' + k + '"' + (tabs.indexOf(k) !== -1 ? " checked" : "") + ' />' + STOCK_TAB_LABELS[k] + '</label>';
+    }).join("");
+    var statusOpts = ["pending", "approved", "suspended"].map(function (s) {
+      return '<option value="' + s + '"' + (s === status ? " selected" : "") + '>' + MEMBER_STATUS_LABELS[s] + '</option>';
+    }).join("");
+    var tierOpts = ["regular", "special", "admin"].map(function (t) {
+      return '<option value="' + t + '"' + (t === tier ? " selected" : "") + '>' + MEMBER_TIER_LABELS[t] + '</option>';
+    }).join("");
+    return '<tr data-uid="' + attr(uid) + '">' +
+      '<td><div class="member-email">' + escapeHtml(m.email || "(이메일 없음)") + newBadge + '</div>' +
+        '<div class="member-meta">가입 경로 <b>' + escapeHtml(signupBoardLabel(m.signup_board)) + '</b></div></td>' +
+      '<td><div class="member-meta">가입 <b>' + escapeHtml(fmtKstDateTime(m.created_at) || "-") + '</b></div>' +
+        '<div class="member-meta">최근 로그인 <b>' + (m.last_sign_in_at ? escapeHtml(fmtKstDateTime(m.last_sign_in_at)) : "미접속") + '</b></div></td>' +
+      '<td><select class="member-select" data-status-select aria-label="승인 상태">' + statusOpts + '</select></td>' +
+      '<td><select class="member-select" data-tier-select aria-label="회원 등급">' + tierOpts + '</select></td>' +
+      '<td><div class="member-checks">' + boardChecks + '</div></td>' +
+      '<td><div class="member-checks">' + tabChecks + '</div></td>' +
+      '<td><button type="button" class="member-save-btn" data-member-save="1">저장</button></td>' +
+    '</tr>';
+  }
+
+  function renderMembers() {
+    renderMembersSummary();
+    var tbody = $("membersTbody");
+    if (!tbody) return;
+    if (MEMBERS.rows === null || !MEMBERS.rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="newmember-empty">표시할 회원이 없습니다.</td></tr>';
+      return;
+    }
+    var q = String(MEMBERS.query || "").trim().toLowerCase();
+    var rows = q ? MEMBERS.rows.filter(function (m) { return String(m.email || "").toLowerCase().indexOf(q) !== -1; }) : MEMBERS.rows;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="newmember-empty">검색 결과가 없습니다.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(memberRowHtml).join("");
+  }
+
+  function saveMember(btn) {
+    var tr = btn.closest("tr");
+    if (!tr) return;
+    var uid = tr.getAttribute("data-uid");
+    var tier = tr.querySelector("[data-tier-select]").value;
+    var status = tr.querySelector("[data-status-select]").value;
+    var boards = [], tabs = [];
+    var bcb = tr.querySelectorAll("[data-board-cb]");
+    for (var i = 0; i < bcb.length; i++) { if (bcb[i].checked) boards.push(bcb[i].getAttribute("data-board-cb")); }
+    var tcb = tr.querySelectorAll("[data-tab-cb]");
+    for (var j = 0; j < tcb.length; j++) { if (tcb[j].checked) tabs.push(tcb[j].getAttribute("data-tab-cb")); }
+    var msg = $("membersMsg");
+    btn.disabled = true;
+    btn.textContent = "저장 중...";
+    setMsg(msg, "", "저장 중...");
+    return adminRpc("/rest/v1/rpc/admin_update_member", {
+      p_user_id: uid,
+      p_tier: tier,
+      p_allowed_tabs: tabs,
+      p_mark_seen: true,
+      p_allowed_boards: boards,
+      p_status: status
+    }).then(function (r) {
+      if (!r.ok) {
+        btn.disabled = false;
+        btn.textContent = "저장";
+        setMsg(msg, "err", "저장 실패: " + rpcErrorText(r));
+        return false;
+      }
+      // 저장 후 서버에서 다시 읽어 실제 저장 상태를 확인한다
+      return loadMembers({ silent: true, keepMsg: true, force: true }).then(function (ok) {
+        var row = null;
+        (MEMBERS.rows || []).forEach(function (x) { if ((x.user_id || x.id) === uid) row = x; });
+        if (ok && row) {
+          setMsg(msg, "ok", "✅ 저장 완료 · " + (row.email || "") + " → " + statusLabel(row.status) + " · " + tierLabel(row.tier) +
+            " · 보드 " + boardListLabel(row.allowed_boards) + " · 메뉴 " + tabListLabel(row.allowed_tabs) + " (서버 재조회 확인)");
+        } else {
+          setMsg(msg, ok ? "err" : "err", "저장 요청은 성공했지만 재조회에서 회원을 찾지 못했습니다.");
+        }
+        return ok;
+      });
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = "저장";
+      setMsg(msg, "err", "저장 실패: " + (err && err.message ? err.message : "네트워크 오류"));
+      return false;
+    });
+  }
+
+  function checkNewMembers() {
+    return adminRpc("/rest/v1/rpc/admin_list_members", {}).then(function (r) {
+      if (!r.ok || !Array.isArray(r.data)) return;
+      MEMBERS.rows = r.data;
+      renderMembers();
+      var unseen = r.data.filter(function (m) { return m.admin_seen === false; });
+      if (!unseen.length) return;
+      $("newMemberSub").textContent = "새로 가입한 회원이 " + unseen.length + "명 있습니다. 회원·권한 관리에서 상태를 '승인'으로 바꾸고 보드·메뉴를 지정해 주세요.";
+      $("newMemberList").innerHTML = unseen.map(function (m) {
+        return '<div class="newmember-item">' +
+          '<div style="min-width:0">' +
+            '<div class="member-email">' + escapeHtml(m.email || "(이메일 없음)") + '</div>' +
+            '<div class="member-meta">가입 ' + escapeHtml(fmtKstDateTime(m.created_at) || "-") + ' · 가입 경로 ' + escapeHtml(signupBoardLabel(m.signup_board)) + ' · 상태 ' + escapeHtml(statusLabel(m.status)) + '</div>' +
+          '</div><span class="member-new">NEW</span></div>';
+      }).join("");
+      setMsg($("newMemberMsg"), "", "");
+      $("newMemberModal").hidden = false;
+    }).catch(function () {});
+  }
+
+  function ackNewMembers() {
+    var ackBtn = $("newMemberAckBtn"), closeBtn = $("newMemberCloseBtn");
+    if (ackBtn) ackBtn.disabled = true;
+    if (closeBtn) closeBtn.disabled = true;
+    setMsg($("newMemberMsg"), "", "확인 처리 중...");
+    adminRpc("/rest/v1/rpc/admin_mark_all_seen", {}).then(function (r) {
+      if (ackBtn) ackBtn.disabled = false;
+      if (closeBtn) closeBtn.disabled = false;
+      if (!r.ok) {
+        setMsg($("newMemberMsg"), "err", "확인 처리 실패: " + rpcErrorText(r));
+        return;
+      }
+      closeModal("newMemberModal");
+      toast("신규 회원 알림을 확인 처리했습니다.");
+      if (STATE.menu === "members") loadMembers({ silent: true, force: true });
+      else adminRpc("/rest/v1/rpc/admin_list_members", {}).then(function (rr) { if (rr.ok && Array.isArray(rr.data)) { MEMBERS.rows = rr.data; renderMembers(); } }).catch(function () {});
+    }).catch(function (err) {
+      if (ackBtn) ackBtn.disabled = false;
+      if (closeBtn) closeBtn.disabled = false;
+      setMsg($("newMemberMsg"), "err", "확인 처리 실패: " + (err && err.message ? err.message : "네트워크 오류"));
     });
   }
 
@@ -2035,23 +2361,27 @@ body.auth-locked #mainMenu { display: none; }
     updateRangeLabel();
   }
 
-  /* ================= 메인 메뉴 (📊 개발 일정 / 📌 대화 노트) ================= */
+  /* ================= 메인 메뉴 (📊 개발 일정 / 📌 대화 노트 / 👥 회원·권한 관리) ================= */
+  function menuHash(menu) {
+    return menu === "notes" ? "#notes" : (menu === "members" ? "#members" : "#gantt");
+  }
   function setMenu(menu, opts) {
     opts = opts || {};
-    if (menu !== "notes") menu = "gantt";
+    if (menu !== "notes" && menu !== "members") menu = "gantt";
     if (menu === STATE.menu && !opts.force) {
       if (!opts.noHash) {
         try {
-          var sameH = menu === "notes" ? "#notes" : "#gantt";
+          var sameH = menuHash(menu);
           if (location.hash !== sameH) history.replaceState(null, "", sameH);
         } catch (e) {}
       }
       return;
     }
     STATE.menu = menu;
-    var vg = $("viewGantt"), vn = $("viewNotes");
+    var vg = $("viewGantt"), vn = $("viewNotes"), vm = $("viewMembers");
     if (vg) vg.hidden = menu !== "gantt";
     if (vn) vn.hidden = menu !== "notes";
+    if (vm) vm.hidden = menu !== "members";
     var tabs = document.querySelectorAll("#mainMenu [data-menu]");
     for (var i = 0; i < tabs.length; i++) {
       var on = tabs[i].getAttribute("data-menu") === menu;
@@ -2061,21 +2391,29 @@ body.auth-locked #mainMenu { display: none; }
     try { localStorage.setItem(NOTE_MENU_KEY, menu); } catch (e) {}
     if (!opts.noHash) {
       try {
-        var h = menu === "notes" ? "#notes" : "#gantt";
+        var h = menuHash(menu);
         if (location.hash !== h) history.replaceState(null, "", h);
       } catch (e) {}
     }
     if (document.body.classList.contains("auth-locked")) return;
     if (menu === "notes") renderNotes();
+    else if (menu === "members") loadMembers();
     else if (VIEW.rendered) renderAll({ keepAnchor: true });
   }
   function initialMenu() {
     try {
       if (location.hash === "#notes") return "notes";
+      if (location.hash === "#members") return "members";
       if (location.hash === "#gantt") return "gantt";
-      if (localStorage.getItem(NOTE_MENU_KEY) === "notes") return "notes";
+      var saved = localStorage.getItem(NOTE_MENU_KEY);
+      if (saved === "notes" || saved === "members") return saved;
     } catch (e) {}
     return "gantt";
+  }
+  function applyInitialMenu() {
+    var m = initialMenu();
+    if (m === "notes") setMenu("notes");
+    else if (m === "members") setMenu("members");
   }
 
   /* ================= 📌 대화 노트 ================= */
@@ -2801,15 +3139,39 @@ body.auth-locked #mainMenu { display: none; }
       });
     });
 
-    // 메인 메뉴 탭 (📊 개발 일정 / 📌 대화 노트)
+    // 메인 메뉴 탭 (📊 개발 일정 / 📌 대화 노트 / 👥 회원·권한 관리)
     $("mainMenu").addEventListener("click", function (e) {
       var b = e.target.closest("button[data-menu]");
       if (!b) return;
       setMenu(b.getAttribute("data-menu"));
     });
     window.addEventListener("hashchange", function () {
-      var m = location.hash === "#notes" ? "notes" : "gantt";
+      var m = location.hash === "#notes" ? "notes" : (location.hash === "#members" ? "members" : "gantt");
       if (m !== STATE.menu) setMenu(m, { noHash: true });
+    });
+
+    // 회원·권한 관리: 검색 · 새로고침 · 저장
+    var memberSearchTimer = null;
+    $("memberSearch").addEventListener("input", function () {
+      var v = this.value;
+      clearTimeout(memberSearchTimer);
+      memberSearchTimer = setTimeout(function () { MEMBERS.query = v; renderMembers(); }, 120);
+    });
+    $("btnMembersReload").addEventListener("click", function () {
+      var btn = this;
+      btn.disabled = true;
+      loadMembers({ force: true }).then(function () { btn.disabled = false; });
+    });
+    $("membersTbody").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-member-save]");
+      if (b) saveMember(b);
+    });
+    // 신규 회원가입 팝업 버튼
+    $("newMemberAckBtn").addEventListener("click", ackNewMembers);
+    $("newMemberCloseBtn").addEventListener("click", ackNewMembers);
+    $("newMemberGoBtn").addEventListener("click", function () {
+      closeModal("newMemberModal");
+      setMenu("members");
     });
 
     // 대화 노트: 검색 · 필터 · 새로고침 · 새 노트
