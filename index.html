@@ -1053,6 +1053,7 @@ body.auth-locked #mainMenu { display: none; }
 }
 
 /* ===== 👥 회원·권한 관리 ===== */
+.members-filter { flex: 1 1 100%; margin: 2px 0 8px; }
 .members-msg { min-height: 16px; font-size: 12px; font-weight: 700; color: var(--quiet); line-height: 1.5; word-break: keep-all; }
 .members-msg.ok { color: #15803D; }
 .members-msg.err { color: #B91C1C; }
@@ -1186,7 +1187,7 @@ body.auth-locked #mainMenu { display: none; }
   <section class="page-header ph-hero" aria-label="페이지 안내">
     <nav class="ph-crumbs" aria-label="현재 위치"><span>🏠 jskim.kr</span><span>›</span><b>👥 회원·권한 관리</b></nav>
     <h2 class="ph-title">👥 회원·권한 관리</h2>
-    <p class="ph-sub">가입 회원의 <b>상태(대기 · 승인 · 차단)</b>와 <b>등급(정회원 · 특별회원 · 관리자)</b>, 열람할 <b>보드(stock · bio · dev)</b>와 <b>주식보드 메뉴(경제지표 · 눌림목 · 스캘핑 · 일정)</b>를 정합니다. <b>저장</b> 후 서버에서 다시 불러와 실제 저장 상태를 확인합니다.</p>
+    <p class="ph-sub">가입 회원의 <b>상태(대기 · 승인 · 차단)</b>와 <b>등급(정회원 · 특별회원 · 관리자)</b>, 열람할 <b>보드(stock · bio · dev · class)</b>와 <b>주식보드 메뉴(경제지표 · 눌림목 · 스캘핑 · 일정)</b>를 정합니다. <b>저장</b> 후 서버에서 다시 불러와 실제 저장 상태를 확인합니다.</p>
   </section>
 
   <section class="notes-panel" aria-label="회원 목록">
@@ -1203,6 +1204,7 @@ body.auth-locked #mainMenu { display: none; }
         <button type="button" class="btn ghost" id="btnMembersReload" title="Supabase에서 다시 불러오기">🔄 새로고침</button>
       </div>
     </div>
+    <div class="chip-row members-filter" id="memberBoardChips" role="group" aria-label="보드 필터"></div>
     <div class="members-msg" id="membersMsg" role="status"></div>
     <div class="members-table-wrap">
       <table class="members-table" aria-label="회원·권한 관리 표">
@@ -1772,13 +1774,14 @@ body.auth-locked #mainMenu { display: none; }
   }
 
   /* ================= 👥 회원·권한 관리 (Supabase admin RPC) ================= */
-  var BOARD_KEYS = ["stock", "bio", "dev"];
-  var BOARD_LABELS = { stock: "주식보드", bio: "바이오로드맵", dev: "개발보드" };
+  var BOARD_KEYS = ["stock", "bio", "dev", "class"];
+  var BOARD_LABELS = { stock: "주식보드", bio: "바이오로드맵", dev: "개발보드", class: "강의보드" };
+  var MEMBER_BOARD_FILTERS = ["all", "stock", "bio", "class"];
   var STOCK_TAB_KEYS = ["market", "swing", "scalp", "schedule"];
   var STOCK_TAB_LABELS = { market: "경제지표", swing: "눌림목", scalp: "스캘핑", schedule: "일정" };
   var MEMBER_STATUS_LABELS = { pending: "대기", approved: "승인", suspended: "차단" };
   var MEMBER_TIER_LABELS = { regular: "정회원", special: "특별회원", admin: "관리자" };
-  var MEMBERS = { rows: [], loadedAt: null, query: "", busy: false };
+  var MEMBERS = { rows: [], loadedAt: null, query: "", boardFilter: "all", busy: false };
 
   function normArr(arr, allowed) {
     var out = [];
@@ -1897,8 +1900,28 @@ body.auth-locked #mainMenu { display: none; }
     '</tr>';
   }
 
+  function memberHasBoard(m, key) {
+    if (key === "all") return true;
+    var boards = normArr(m && m.allowed_boards, BOARD_KEYS);
+    if (boards.indexOf(key) !== -1) return true;
+    return String((m && m.signup_board) || "").toLowerCase() === key;
+  }
+  function renderMemberBoardChips() {
+    var el = $("memberBoardChips");
+    if (!el) return;
+    var rows = MEMBERS.rows || [];
+    var cur = MEMBERS.boardFilter || "all";
+    var html = MEMBER_BOARD_FILTERS.map(function (k) {
+      var on = cur === k;
+      var n = rows.filter(function (m) { return memberHasBoard(m, k); }).length;
+      var label = k === "all" ? "전체" : k;
+      return '<button type="button" class="note-chip' + (on ? " active" : "") + '" data-member-chip="' + k + '" aria-pressed="' + on + '" title="' + (k === "all" ? "모든 회원" : BOARD_LABELS[k] + " 보드 회원") + '">' + label + '<span class="chip-n">' + n + '</span></button>';
+    }).join("");
+    el.innerHTML = html;
+  }
   function renderMembers() {
     renderMembersSummary();
+    renderMemberBoardChips();
     var tbody = $("membersTbody");
     if (!tbody) return;
     if (MEMBERS.rows === null || !MEMBERS.rows.length) {
@@ -1906,9 +1929,13 @@ body.auth-locked #mainMenu { display: none; }
       return;
     }
     var q = String(MEMBERS.query || "").trim().toLowerCase();
-    var rows = q ? MEMBERS.rows.filter(function (m) { return String(m.email || "").toLowerCase().indexOf(q) !== -1; }) : MEMBERS.rows;
+    var bf = MEMBERS.boardFilter || "all";
+    var rows = MEMBERS.rows.filter(function (m) {
+      if (!memberHasBoard(m, bf)) return false;
+      return !q || String(m.email || "").toLowerCase().indexOf(q) !== -1;
+    });
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="newmember-empty">검색 결과가 없습니다.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="newmember-empty">' + (bf !== "all" ? (escapeHtml(BOARD_LABELS[bf] || bf) + ' 보드 조건') : '') + '에 맞는 회원이 없습니다.</td></tr>';
       return;
     }
     tbody.innerHTML = rows.map(memberRowHtml).join("");
@@ -3156,6 +3183,12 @@ body.auth-locked #mainMenu { display: none; }
       var v = this.value;
       clearTimeout(memberSearchTimer);
       memberSearchTimer = setTimeout(function () { MEMBERS.query = v; renderMembers(); }, 120);
+    });
+    $("memberBoardChips").addEventListener("click", function (e) {
+      var chip = e.target.closest("[data-member-chip]");
+      if (!chip) return;
+      MEMBERS.boardFilter = chip.getAttribute("data-member-chip") || "all";
+      renderMembers();
     });
     $("btnMembersReload").addEventListener("click", function () {
       var btn = this;
