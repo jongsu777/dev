@@ -1073,6 +1073,21 @@ body.auth-locked #mainMenu { display: none; }
 .member-cell-note { font-size: 10px; font-weight: 700; color: var(--faint); white-space: nowrap; }
 .member-save-btn { padding: 5px 11px; border-radius: 8px; border: none; background: var(--blue); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 .member-save-btn:hover { background: #1d4ed8; }
+/* 강의실 역할(class_role) — 보드 체크박스와 같은 결 */
+.class-role-cell { display: flex; flex-direction: column; gap: 4px; min-width: 112px; }
+.class-role-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.class-role-badge { display: inline-block; padding: 1px 7px; border-radius: 999px; background: rgb(37 99 235 / .12); color: #1d4ed8; font-size: 11px; font-weight: 800; white-space: nowrap; }
+@media (prefers-color-scheme: dark) { .class-role-badge { color: #93c5fd; background: rgb(96 165 250 / .18); } }
+.class-role-plain { font-size: 11.5px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.class-role-plain.muted { color: var(--faint); font-weight: 600; }
+.class-zoom { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+.class-zoom.on { background: rgb(22 163 74 / .12); color: #15803d; }
+.class-zoom.off { background: var(--fill); color: var(--quiet); border: 1px solid var(--border); }
+.class-zoom.none { background: transparent; color: var(--faint); font-weight: 700; }
+@media (prefers-color-scheme: dark) { .class-zoom.on { color: #86efac; background: rgb(34 197 94 / .18); } }
+.class-teacher-cb { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; color: var(--text); white-space: nowrap; cursor: pointer; }
+.class-teacher-cb input { margin: 0; cursor: pointer; }
+.class-teacher-cb.muted { color: var(--faint); font-weight: 600; }
 .member-save-btn:disabled { opacity: .55; cursor: wait; }
 .newmember-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-bottom: 1px solid var(--border); }
 .newmember-item:last-child { border-bottom: none; }
@@ -1187,7 +1202,7 @@ body.auth-locked #mainMenu { display: none; }
   <section class="page-header ph-hero" aria-label="페이지 안내">
     <nav class="ph-crumbs" aria-label="현재 위치"><span>🏠 jskim.kr</span><span>›</span><b>👥 회원·권한 관리</b></nav>
     <h2 class="ph-title">👥 회원·권한 관리</h2>
-    <p class="ph-sub">가입 회원의 <b>상태(대기 · 승인 · 차단)</b>와 <b>등급(정회원 · 특별회원 · 관리자)</b>, 열람할 <b>보드(stock · bio · dev · class)</b>와 <b>주식보드 메뉴(경제지표 · 눌림목 · 스캘핑 · 일정)</b>를 정합니다. <b>저장</b> 후 서버에서 다시 불러와 실제 저장 상태를 확인합니다.</p>
+    <p class="ph-sub">가입 회원의 <b>상태(대기 · 승인 · 차단)</b>와 <b>등급(정회원 · 특별회원 · 관리자)</b>, 열람할 <b>보드(stock · bio · dev · class)</b>, <b>강의실 역할</b>(<b>☑ 선생님</b> = 👨‍🏫 선생님 · 해제 = 일반 정회원), <b>주식보드 메뉴(경제지표 · 눌림목 · 스캘핑 · 일정)</b>를 정합니다. <b>저장</b> 후 서버에서 다시 불러와 실제 저장 상태를 확인합니다.</p>
   </section>
 
   <section class="notes-panel" aria-label="회원 목록">
@@ -1215,6 +1230,7 @@ body.auth-locked #mainMenu { display: none; }
             <th>상태</th>
             <th>등급</th>
             <th>보드</th>
+            <th>강의실 역할 · Zoom</th>
             <th>주식보드 메뉴</th>
             <th>저장</th>
           </tr>
@@ -1781,7 +1797,7 @@ body.auth-locked #mainMenu { display: none; }
   var STOCK_TAB_LABELS = { market: "경제지표", swing: "눌림목", scalp: "스캘핑", schedule: "일정" };
   var MEMBER_STATUS_LABELS = { pending: "대기", approved: "승인", suspended: "차단" };
   var MEMBER_TIER_LABELS = { regular: "정회원", special: "특별회원", admin: "관리자" };
-  var MEMBERS = { rows: [], loadedAt: null, query: "", boardFilter: "all", busy: false };
+  var MEMBERS = { rows: [], classRoles: {}, classRolesError: null, loadedAt: null, query: "", boardFilter: "all", busy: false };
 
   function normArr(arr, allowed) {
     var out = [];
@@ -1823,14 +1839,33 @@ body.auth-locked #mainMenu { display: none; }
     });
   }
 
+  // 회원 목록(admin_list_members) + 강의실 역할·Zoom 상태(list_class_members_with_roles, v6 RPC 재사용)
+  function fetchMembersWithRoles() {
+    return Promise.all([
+      adminRpc("/rest/v1/rpc/admin_list_members", {}),
+      adminRpc("/rest/v1/rpc/list_class_members_with_roles", {})
+    ]).then(function (rs) {
+      var r = rs[0], cr = rs[1];
+      var roles = {}, rolesError = null;
+      if (cr && cr.ok && Array.isArray(cr.data)) {
+        cr.data.forEach(function (x) { if (x && x.user_id) roles[x.user_id] = x; });
+      } else if (cr && cr.status === 404) {
+        rolesError = "v6 SQL(class_v6_teacher_student_roles.sql) 적용 후 강의실 역할이 표시됩니다.";
+      } else {
+        rolesError = "강의실 역할 목록을 불러오지 못했습니다: " + rpcErrorText(cr);
+      }
+      return { r: r, roles: roles, rolesError: rolesError };
+    });
+  }
   function loadMembers(opts) {
     opts = opts || {};
     var msg = $("membersMsg");
     if (MEMBERS.busy && !opts.force) return Promise.resolve(false);
     MEMBERS.busy = true;
     if (!opts.silent) setMsg(msg, "", "회원 목록 불러오는 중...");
-    return adminRpc("/rest/v1/rpc/admin_list_members", {}).then(function (r) {
+    return fetchMembersWithRoles().then(function (res) {
       MEMBERS.busy = false;
+      var r = res.r;
       if (!r.ok || !Array.isArray(r.data)) {
         MEMBERS.rows = [];
         setMsg(msg, "err", "회원 목록을 불러오지 못했습니다: " + rpcErrorText(r));
@@ -1838,8 +1873,13 @@ body.auth-locked #mainMenu { display: none; }
         return false;
       }
       MEMBERS.rows = r.data;
+      MEMBERS.classRoles = res.roles;
+      MEMBERS.classRolesError = res.rolesError;
       MEMBERS.loadedAt = new Date();
-      if (!opts.keepMsg) setMsg(msg, "ok", "조회 완료 · 총 " + r.data.length + "명 · 마지막 불러오기 " + hhmmss(MEMBERS.loadedAt));
+      if (!opts.keepMsg) {
+        if (res.rolesError) setMsg(msg, "err", "조회 완료 · 총 " + r.data.length + "명 · " + res.rolesError);
+        else setMsg(msg, "ok", "조회 완료 · 총 " + r.data.length + "명 · 마지막 불러오기 " + hhmmss(MEMBERS.loadedAt));
+      }
       renderMembers();
       return true;
     }).catch(function (err) {
@@ -1866,6 +1906,30 @@ body.auth-locked #mainMenu { display: none; }
       "</b> · 차단 <b>" + cnt.suspended + "</b>" + (unseen ? " · 미확인 신규 <b>" + unseen + "</b>" : "");
   }
 
+  function classRoleEntry(uid) { return (MEMBERS.classRoles || {})[uid] || null; }
+  function classRoleStateHtml(tr) {
+    var cbClass = tr.querySelector('[data-board-cb="class"]');
+    var rcb = tr.querySelector('[data-class-role-cb]');
+    var tierSel = tr.querySelector('[data-tier-select]');
+    var allowed = !!((cbClass && cbClass.checked) || (tierSel && tierSel.value === "admin"));
+    var teacher = !!(allowed && rcb && rcb.checked);
+    if (!allowed) return '<span class="class-role-plain muted" data-class-role-label>class 권한 없음</span>';
+    if (teacher) return '<span class="class-role-badge" data-class-role-label>👨‍🏫 선생님</span>';
+    return '<span class="class-role-plain" data-class-role-label>일반 정회원</span>';
+  }
+  function refreshClassRoleCell(tr) {
+    if (!tr) return;
+    var cbClass = tr.querySelector('[data-board-cb="class"]');
+    var tierSel = tr.querySelector('[data-tier-select]');
+    var allowed = !!((cbClass && cbClass.checked) || (tierSel && tierSel.value === "admin"));
+    var lab = tr.querySelector("[data-class-role-label]");
+    if (lab) lab.outerHTML = classRoleStateHtml(tr);
+    var cbLab = tr.querySelector(".class-teacher-cb");
+    if (cbLab) {
+      cbLab.classList.toggle("muted", !allowed);
+      cbLab.title = allowed ? "체크하면 👨‍🏫 선생님 권한(class_role=teacher), 해제하면 일반 정회원(student)" : "체크하면 강의보드(class) 권한도 함께 켜집니다";
+    }
+  }
   function memberRowHtml(m) {
     var uid = m.user_id || m.id;
     var boards = normArr(m.allowed_boards, BOARD_KEYS);
@@ -1887,6 +1951,23 @@ body.auth-locked #mainMenu { display: none; }
     var tierOpts = ["regular", "special", "admin"].map(function (t) {
       return '<option value="' + t + '"' + (t === tier ? " selected" : "") + '>' + MEMBER_TIER_LABELS[t] + '</option>';
     }).join("");
+    var roleEntry = classRoleEntry(uid);
+    var classAllowed = boards.indexOf("class") !== -1 || tier === "admin";
+    var teacherOn = !!(classAllowed && roleEntry && String(roleEntry.class_role || "").toLowerCase() === "teacher");
+    var zoomHtml = roleEntry
+      ? (roleEntry.zoom_connected
+          ? '<span class="class-zoom on" title="' + escapeHtml(roleEntry.zoom_email || "Zoom 계정 연결됨") + '">✅ Zoom</span>'
+          : '<span class="class-zoom off">미연결</span>')
+      : '<span class="class-zoom none" title="승인된 강의실 회원이 되면 Zoom 연결 상태가 표시됩니다">—</span>';
+    var roleLabelHtml = !classAllowed
+      ? '<span class="class-role-plain muted" data-class-role-label>class 권한 없음</span>'
+      : (teacherOn
+          ? '<span class="class-role-badge" data-class-role-label>👨‍🏫 선생님</span>'
+          : '<span class="class-role-plain" data-class-role-label>일반 정회원</span>');
+    var roleCell = '<td><div class="class-role-cell">' +
+        '<div class="class-role-line">' + roleLabelHtml + zoomHtml + '</div>' +
+        '<label class="class-teacher-cb' + (classAllowed ? '' : ' muted') + '" title="' + (classAllowed ? '체크하면 👨‍🏫 선생님 권한(class_role=teacher), 해제하면 일반 정회원(student)' : '체크하면 강의보드(class) 권한도 함께 켜집니다') + '"><input type="checkbox" data-class-role-cb="1" aria-label="선생님 권한"' + (teacherOn ? ' checked' : '') + ' />선생님</label>' +
+      '</div></td>';
     return '<tr data-uid="' + attr(uid) + '">' +
       '<td><div class="member-email">' + escapeHtml(m.email || "(이메일 없음)") + newBadge + '</div>' +
         '<div class="member-meta">가입 경로 <b>' + escapeHtml(signupBoardLabel(m.signup_board)) + '</b></div></td>' +
@@ -1895,6 +1976,7 @@ body.auth-locked #mainMenu { display: none; }
       '<td><select class="member-select" data-status-select aria-label="승인 상태">' + statusOpts + '</select></td>' +
       '<td><select class="member-select" data-tier-select aria-label="회원 등급">' + tierOpts + '</select></td>' +
       '<td><div class="member-checks">' + boardChecks + '</div></td>' +
+      roleCell +
       '<td><div class="member-checks">' + tabChecks + '</div></td>' +
       '<td><button type="button" class="member-save-btn" data-member-save="1">저장</button></td>' +
     '</tr>';
@@ -1925,7 +2007,7 @@ body.auth-locked #mainMenu { display: none; }
     var tbody = $("membersTbody");
     if (!tbody) return;
     if (MEMBERS.rows === null || !MEMBERS.rows.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="newmember-empty">표시할 회원이 없습니다.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="newmember-empty">표시할 회원이 없습니다.</td></tr>';
       return;
     }
     var q = String(MEMBERS.query || "").trim().toLowerCase();
@@ -1935,7 +2017,7 @@ body.auth-locked #mainMenu { display: none; }
       return !q || String(m.email || "").toLowerCase().indexOf(q) !== -1;
     });
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="newmember-empty">' + (bf !== "all" ? (escapeHtml(BOARD_LABELS[bf] || bf) + ' 보드 조건') : '') + '에 맞는 회원이 없습니다.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="newmember-empty">' + (bf !== "all" ? (escapeHtml(BOARD_LABELS[bf] || bf) + ' 보드 조건') : '') + '에 맞는 회원이 없습니다.</td></tr>';
       return;
     }
     tbody.innerHTML = rows.map(memberRowHtml).join("");
@@ -1952,6 +2034,10 @@ body.auth-locked #mainMenu { display: none; }
     for (var i = 0; i < bcb.length; i++) { if (bcb[i].checked) boards.push(bcb[i].getAttribute("data-board-cb")); }
     var tcb = tr.querySelectorAll("[data-tab-cb]");
     for (var j = 0; j < tcb.length; j++) { if (tcb[j].checked) tabs.push(tcb[j].getAttribute("data-tab-cb")); }
+    var rcb = tr.querySelector("[data-class-role-cb]");
+    var wantTeacher = !!(rcb && rcb.checked);
+    // 강의보드(class) 권한이 있거나 관리자면 강의실 역할(class_role)도 함께 저장한다
+    var saveRole = boards.indexOf("class") !== -1 || tier === "admin";
     var msg = $("membersMsg");
     btn.disabled = true;
     btn.textContent = "저장 중...";
@@ -1970,17 +2056,33 @@ body.auth-locked #mainMenu { display: none; }
         setMsg(msg, "err", "저장 실패: " + rpcErrorText(r));
         return false;
       }
-      // 저장 후 서버에서 다시 읽어 실제 저장 상태를 확인한다
-      return loadMembers({ silent: true, keepMsg: true, force: true }).then(function (ok) {
-        var row = null;
-        (MEMBERS.rows || []).forEach(function (x) { if ((x.user_id || x.id) === uid) row = x; });
-        if (ok && row) {
-          setMsg(msg, "ok", "✅ 저장 완료 · " + (row.email || "") + " → " + statusLabel(row.status) + " · " + tierLabel(row.tier) +
-            " · 보드 " + boardListLabel(row.allowed_boards) + " · 메뉴 " + tabListLabel(row.allowed_tabs) + " (서버 재조회 확인)");
-        } else {
-          setMsg(msg, ok ? "err" : "err", "저장 요청은 성공했지만 재조회에서 회원을 찾지 못했습니다.");
-        }
-        return ok;
+      // 회원 저장 성공 후: class 권한이 있으면 admin_set_class_role 로 선생님/일반 정회원 역할 저장
+      var roleReq = saveRole
+        ? adminRpc("/rest/v1/rpc/admin_set_class_role", { p_user_id: uid, p_role: wantTeacher ? "teacher" : "student" })
+        : Promise.resolve({ ok: true, skipped: true });
+      return roleReq.then(function (rr) {
+        var roleErr = (rr && rr.ok) ? null : rpcErrorText(rr);
+        // 저장 후 서버에서 다시 읽어 실제 저장 상태를 확인한다
+        return loadMembers({ silent: true, keepMsg: true, force: true }).then(function (ok) {
+          var row = null;
+          (MEMBERS.rows || []).forEach(function (x) { if ((x.user_id || x.id) === uid) row = x; });
+          if (ok && row) {
+            var rolePart = "";
+            if (saveRole) {
+              if (roleErr) rolePart = " · ⚠️ 강의실 역할 저장 실패: " + roleErr;
+              else {
+                var entry = classRoleEntry(uid);
+                var roleLabel = (entry && String(entry.class_role || "").toLowerCase() === "teacher") ? "👨‍🏫 선생님" : "일반 정회원";
+                rolePart = " · 강의실 역할 " + roleLabel + (entry ? (entry.zoom_connected ? " (✅ Zoom)" : " (Zoom 미연결)") : "");
+              }
+            }
+            setMsg(msg, roleErr ? "err" : "ok", (roleErr ? "⚠️ 회원 권한은 저장됐지만 강의실 역할 저장 실패 — " : "✅ 저장 완료 · ") + (row.email || "") + " → " + statusLabel(row.status) + " · " + tierLabel(row.tier) +
+              " · 보드 " + boardListLabel(row.allowed_boards) + " · 메뉴 " + tabListLabel(row.allowed_tabs) + rolePart + " (서버 재조회 확인)");
+          } else {
+            setMsg(msg, "err", "저장 요청은 성공했지만 재조회에서 회원을 찾지 못했습니다.");
+          }
+          return ok;
+        });
       });
     }).catch(function (err) {
       btn.disabled = false;
@@ -1991,9 +2093,12 @@ body.auth-locked #mainMenu { display: none; }
   }
 
   function checkNewMembers() {
-    return adminRpc("/rest/v1/rpc/admin_list_members", {}).then(function (r) {
+    return fetchMembersWithRoles().then(function (res) {
+      var r = res.r;
       if (!r.ok || !Array.isArray(r.data)) return;
       MEMBERS.rows = r.data;
+      MEMBERS.classRoles = res.roles;
+      MEMBERS.classRolesError = res.rolesError;
       renderMembers();
       var unseen = r.data.filter(function (m) { return m.admin_seen === false; });
       if (!unseen.length) return;
@@ -3198,6 +3303,26 @@ body.auth-locked #mainMenu { display: none; }
     $("membersTbody").addEventListener("click", function (e) {
       var b = e.target.closest("[data-member-save]");
       if (b) saveMember(b);
+    });
+    // 강의실 역할 체크박스(선생님) ↔ 강의보드(class) 체크박스 연동 · 배지 즉시 갱신
+    $("membersTbody").addEventListener("change", function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var tr = t.closest("tr[data-uid]");
+      if (!tr) return;
+      if (t.hasAttribute("data-class-role-cb")) {
+        var cbClass = tr.querySelector('[data-board-cb="class"]');
+        if (t.checked && cbClass && !cbClass.checked) cbClass.checked = true;
+        refreshClassRoleCell(tr);
+      } else if (t.hasAttribute("data-board-cb") && t.getAttribute("data-board-cb") === "class") {
+        if (!t.checked) {
+          var rcb = tr.querySelector("[data-class-role-cb]");
+          if (rcb) rcb.checked = false;
+        }
+        refreshClassRoleCell(tr);
+      } else if (t.hasAttribute("data-tier-select")) {
+        refreshClassRoleCell(tr);
+      }
     });
     // 신규 회원가입 팝업 버튼
     $("newMemberAckBtn").addEventListener("click", ackNewMembers);
