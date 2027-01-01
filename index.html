@@ -1096,6 +1096,38 @@ body.auth-locked #mainMenu { display: none; }
   .members-table { font-size: 11.5px; }
   .members-table th, .members-table td { padding: 7px 6px; }
 }
+/* ===== ➕ 회원 직접 등록 · 🗑️ 회원 삭제 · 👤 회원탈퇴 ===== */
+.member-row-actions { display: flex; flex-direction: column; gap: 5px; align-items: stretch; }
+.member-del-btn { padding: 5px 10px; border-radius: 8px; border: 1px solid rgb(220 38 38 / .4); background: #fff; color: #B91C1C; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.member-del-btn:hover { background: rgb(220 38 38 / .06); border-color: #DC2626; }
+.member-del-btn:disabled { opacity: .5; cursor: not-allowed; background: var(--fill); color: var(--faint); border-color: var(--border); }
+@media (prefers-color-scheme: dark) { .member-del-btn { background: transparent; color: #FCA5A5; } }
+.cm-notice { font-size: 11.5px; font-weight: 700; color: #92400E; background: rgb(245 158 11 / .12); border: 1px solid rgb(245 158 11 / .35); border-radius: 9px; padding: 7px 10px; line-height: 1.5; word-break: keep-all; }
+@media (prefers-color-scheme: dark) { .cm-notice { color: #FCD34D; } }
+.cm-group { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.cm-group-label { font-size: 11.5px; font-weight: 800; color: var(--quiet); }
+.cm-check-row { display: flex; flex-wrap: wrap; gap: 5px 12px; padding: 8px 10px; border: 1px solid var(--input-border); border-radius: 9px; background: var(--input-bg); }
+.cm-check-row label { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--text); white-space: nowrap; cursor: pointer; }
+.cm-check-row input { margin: 0; cursor: pointer; }
+.cm-check-row.disabled { opacity: .5; }
+.cm-check-row.disabled label { cursor: not-allowed; }
+.cm-hint { font-size: 11px; font-weight: 600; color: var(--faint); line-height: 1.45; word-break: keep-all; }
+.cm-pw-row { display: flex; gap: 6px; align-items: stretch; }
+.cm-pw-row input { flex: 1 1 auto; min-width: 0; width: 100%; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--text); background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 9px; padding: 8px 10px; }
+.cm-pw-row input:focus { outline: 2px solid var(--blue); border-color: transparent; }
+.cm-pw-btn { flex: 0 0 auto; padding: 0 10px; font-size: 12px; }
+.cm-result { margin: 0 0 12px; padding: 12px 13px; border: 1px solid rgb(22 163 74 / .45); background: rgb(22 163 74 / .08); border-radius: 14px; }
+.cm-result-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; font-weight: 800; color: #166534; }
+@media (prefers-color-scheme: dark) { .cm-result-head { color: #86EFAC; } }
+.cm-result-pre { margin: 8px 0; padding: 9px 10px; background: var(--card); border: 1px dashed var(--border); border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-all; color: var(--text); }
+.cm-result-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.cm-result-actions .btn { font-size: 12px; padding: 5px 10px; }
+.gate-member-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.gate-withdraw-btn { appearance: none; border: 1px solid rgb(220 38 38 / .45); background: transparent; color: #B91C1C; border-radius: 10px; padding: 9px 14px; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.gate-withdraw-btn:hover { background: rgb(220 38 38 / .06); }
+@media (prefers-color-scheme: dark) { .gate-withdraw-btn { color: #FCA5A5; } }
+.gate-note.ok { color: #15803D; background: rgb(22 163 74 / .10); }
+@media (prefers-color-scheme: dark) { .gate-note.ok { color: #86EFAC; } }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
@@ -1202,8 +1234,10 @@ body.auth-locked #mainMenu { display: none; }
   <section class="page-header ph-hero" aria-label="페이지 안내">
     <nav class="ph-crumbs" aria-label="현재 위치"><span>🏠 jskim.kr</span><span>›</span><b>👥 회원·권한 관리</b></nav>
     <h2 class="ph-title">👥 회원·권한 관리</h2>
-    <p class="ph-sub">가입 회원의 <b>상태(대기 · 승인 · 차단)</b>와 <b>등급(정회원 · 특별회원 · 관리자)</b>, 열람할 <b>보드(stock · bio · dev · class)</b>, <b>강의실 역할</b>(<b>☑ 선생님</b> = 👨‍🏫 선생님 · 해제 = 일반 정회원), <b>주식보드 메뉴(경제지표 · 눌림목 · 스캘핑 · 일정)</b>를 정합니다. <b>저장</b> 후 서버에서 다시 불러와 실제 저장 상태를 확인합니다.</p>
+    <p class="ph-sub">가입 회원의 <b>상태(대기 · 승인 · 차단)</b>와 <b>등급(정회원 · 특별회원 · 관리자)</b>, 열람할 <b>보드(stock · bio · dev · class)</b>, <b>강의실 역할</b>(<b>☑ 선생님</b> = 👨‍🏫 선생님 · 해제 = 일반 정회원), <b>주식보드 메뉴(경제지표 · 눌림목 · 스캘핑 · 일정)</b>를 정합니다. <b>저장</b> 후 서버에서 다시 불러와 실제 저장 상태를 확인합니다. 상단 <b>➕ 회원 직접 등록</b>으로 이메일 인증 없이 계정과 권한을 바로 만들 수 있고, 각 행의 <b>🗑️ 삭제</b>로 회원을 완전히 삭제할 수 있습니다(관리자 본인 계정은 삭제 불가).</p>
   </section>
+
+  <div class="cm-result" id="createMemberResult" hidden role="status" aria-live="polite"></div>
 
   <section class="notes-panel" aria-label="회원 목록">
     <div class="notes-head">
@@ -1216,6 +1250,7 @@ body.auth-locked #mainMenu { display: none; }
           <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">회원 이메일 검색</span>
           <input type="search" id="memberSearch" placeholder="🔍 이메일 검색" autocomplete="off" maxlength="80">
         </label>
+        <button type="button" class="btn primary" id="btnCreateMember" title="이메일 인증 없이 회원 계정·권한을 바로 등록">➕ 회원 직접 등록</button>
         <button type="button" class="btn ghost" id="btnMembersReload" title="Supabase에서 다시 불러오기">🔄 새로고침</button>
       </div>
     </div>
@@ -1249,6 +1284,18 @@ body.auth-locked #mainMenu { display: none; }
   <button type="button" class="gate-btn" id="gateLoginBtn">관리자 로그인</button>
   <div class="gate-note" id="gateNote" hidden></div>
   <div class="gate-foot">Stock Board와 동일한 Supabase Auth 관리자 계정<br>비로그인 · 일반회원 · 특별회원은 열람할 수 없습니다.</div>
+</section>
+
+<section id="memberGate" class="gate" hidden aria-label="회원 전용 안내">
+  <div class="gate-ico" aria-hidden="true">👤</div>
+  <h2 class="gate-title">회원 전용 안내</h2>
+  <p class="gate-desc">이 페이지는 관리자만 열람할 수 있습니다.<br><b id="memberGateEmail">회원</b> 계정으로 로그인되었습니다.</p>
+  <div class="gate-member-actions">
+    <button type="button" class="gate-btn" id="memberGateLogoutBtn">로그아웃</button>
+    <button type="button" class="gate-withdraw-btn" id="memberGateWithdrawBtn">회원탈퇴</button>
+  </div>
+  <div class="gate-note" id="memberGateNote" hidden></div>
+  <div class="gate-foot">회원탈퇴는 계정과 모든 보드 권한이 즉시 삭제되며<br>되돌릴 수 없습니다.</div>
 </section>
 
 <!-- 관리자 로그인 모달 -->
@@ -1433,6 +1480,85 @@ body.auth-locked #mainMenu { display: none; }
   </div>
 </div>
 
+<!-- ➕ 회원 직접 등록 모달 -->
+<div class="modal" id="createMemberModal" hidden role="dialog" aria-modal="true" aria-labelledby="createMemberTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="createMemberTitle">➕ 회원 직접 등록</h3>
+      <button type="button" class="modal-x" data-close="createMemberModal" aria-label="닫기">✕</button>
+    </div>
+    <p class="modal-sub">관리자가 계정을 바로 만듭니다. 등록 즉시 <b>승인</b> 상태가 되고 선택한 보드 권한과 강의실 역할이 함께 저장됩니다.</p>
+    <div class="cm-notice">이메일 인증 없이 즉시 계정이 생성됩니다. 비밀번호 찾기·알림 메일 수신을 위해 오타가 없는지 확인해 주세요.</div>
+    <form id="createMemberForm" class="form" novalidate autocomplete="off">
+      <div class="field-row">
+        <label class="field"><span>이메일</span><input id="cmEmail" type="email" inputmode="email" autocomplete="off" maxlength="254" placeholder="user@example.com" required></label>
+        <label class="field"><span>이름</span><input id="cmName" type="text" autocomplete="off" maxlength="60" placeholder="예: 홍길동" required></label>
+      </div>
+      <div class="cm-group">
+        <span class="cm-group-label">초기 비밀번호 (6자 이상 · 8자 이상 권장)</span>
+        <div class="cm-pw-row">
+          <input id="cmPassword" type="password" autocomplete="new-password" maxlength="72" placeholder="초기 비밀번호" aria-label="초기 비밀번호" />
+          <button type="button" class="btn ghost cm-pw-btn" id="cmGenerateBtn" title="안전한 임의 비밀번호 12자 생성">자동 생성</button>
+          <button type="button" class="btn ghost cm-pw-btn" id="cmTogglePwBtn" aria-pressed="false" title="비밀번호 보기/숨기기">👁 보기</button>
+        </div>
+        <div class="cm-hint">[자동 생성]은 영문 대·소문자·숫자·기호를 섞은 12자 비밀번호를 만듭니다. 등록 직후 안내 문구로 1클릭 복사해 회원에게 전달하세요.</div>
+      </div>
+      <div class="cm-group">
+        <span class="cm-group-label">보드 권한</span>
+        <div class="cm-check-row" id="cmBoards" role="group" aria-label="보드 권한">
+          <label title="stock"><input type="checkbox" data-cm-board="stock" />주식보드</label>
+          <label title="bio"><input type="checkbox" data-cm-board="bio" />바이오로드맵</label>
+          <label title="dev"><input type="checkbox" data-cm-board="dev" />개발보드</label>
+          <label title="class"><input type="checkbox" data-cm-board="class" />강의보드</label>
+        </div>
+      </div>
+      <div class="cm-group">
+        <span class="cm-group-label">강의실 역할</span>
+        <div class="cm-check-row">
+          <label class="class-teacher-cb muted" id="cmTeacherLabel" title="체크하면 강의보드(class) 권한도 함께 켜집니다"><input type="checkbox" id="cmTeacher" />선생님</label>
+        </div>
+      </div>
+      <div class="cm-group">
+        <span class="cm-group-label">주식보드 메뉴 (주식보드 선택 시)</span>
+        <div class="cm-check-row disabled" id="cmTabs" role="group" aria-label="주식보드 메뉴">
+          <label title="market"><input type="checkbox" data-cm-tab="market" disabled />경제지표</label>
+          <label title="swing"><input type="checkbox" data-cm-tab="swing" disabled />눌림목</label>
+          <label title="scalp"><input type="checkbox" data-cm-tab="scalp" disabled />스캘핑</label>
+          <label title="schedule"><input type="checkbox" data-cm-tab="schedule" disabled />일정</label>
+        </div>
+      </div>
+      <div class="form-msg" id="cmMsg" role="status"></div>
+      <div class="modal-foot">
+        <span class="spacer"></span>
+        <button type="button" class="btn ghost" data-close="createMemberModal">취소</button>
+        <button type="submit" class="btn primary" id="cmSubmit">등록</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 👤 회원탈퇴 모달 -->
+<div class="modal" id="withdrawModal" hidden role="dialog" aria-modal="true" aria-labelledby="withdrawTitle">
+  <div class="modal-card narrow">
+    <div class="modal-head">
+      <h3 id="withdrawTitle">회원탈퇴</h3>
+      <button type="button" class="modal-x" data-close="withdrawModal" aria-label="닫기">✕</button>
+    </div>
+    <p class="modal-sub">탈퇴하면 계정과 모든 보드 권한, 강의실 프로필이 즉시 삭제되며 되돌릴 수 없습니다.</p>
+    <form id="withdrawForm" class="form" novalidate autocomplete="off">
+      <label class="field"><span>확인을 위해 아래에 <b>탈퇴</b> 라고 입력해 주세요</span>
+        <input id="withdrawConfirm" type="text" autocomplete="off" maxlength="10" placeholder="탈퇴" />
+      </label>
+      <div class="form-msg" id="withdrawMsg" role="status"></div>
+      <div class="modal-foot">
+        <span class="spacer"></span>
+        <button type="button" class="btn ghost" data-close="withdrawModal">취소</button>
+        <button type="submit" class="btn danger" id="withdrawSubmit">회원탈퇴</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
@@ -1612,6 +1738,12 @@ body.auth-locked #mainMenu { display: none; }
         '<span class="auth-who" title="' + attr(s.user.email || "") + '">👤 ' + escapeHtml(s.user.email || "관리자") + '</span>' +
         '<span class="auth-grade">관리자</span>' +
         '<button type="button" class="auth-link" id="authLogoutBtn">로그아웃</button>';
+    } else if (s && s.user && s.access_token && STATE.perm && STATE.perm.is_admin !== true) {
+      area.innerHTML =
+        '<span class="auth-who" title="' + attr(s.user.email || "") + '">👤 ' + escapeHtml(s.user.email || "회원") + '</span>' +
+        '<span class="auth-grade">회원</span>' +
+        '<button type="button" class="auth-link" id="memberWithdrawBtn">회원탈퇴</button>' +
+        '<button type="button" class="auth-link" id="authLogoutBtn">로그아웃</button>';
     } else {
       area.innerHTML = '<button type="button" class="auth-btn" id="authOpenBtn">관리자 로그인</button>';
     }
@@ -1619,10 +1751,13 @@ body.auth-locked #mainMenu { display: none; }
 
   function showGate(note) {
     document.body.classList.add("auth-locked");
+    var mg = $("memberGate");
+    if (mg) mg.hidden = true;
     var g = $("authGate");
     if (g) g.hidden = false;
     var n = $("gateNote");
     if (n) {
+      n.className = "gate-note";
       if (note) { n.hidden = false; n.textContent = note; }
       else { n.hidden = true; n.textContent = ""; }
     }
@@ -1630,6 +1765,24 @@ body.auth-locked #mainMenu { display: none; }
   function hideGate() {
     var g = $("authGate");
     if (g) g.hidden = true;
+    var mg = $("memberGate");
+    if (mg) mg.hidden = true;
+  }
+  // 비관리자(일반 회원) 로그인 화면 — 보드 본문은 잠근 채 회원탈퇴만 할 수 있는 안내 화면
+  function showMemberGate(session) {
+    document.body.classList.add("auth-locked");
+    var g = $("authGate");
+    if (g) g.hidden = true;
+    var mg = $("memberGate");
+    if (mg) mg.hidden = false;
+    var em = $("memberGateEmail");
+    if (em) em.textContent = (session && session.user && session.user.email) || "회원";
+    var mn = $("memberGateNote");
+    if (mn) { mn.className = "gate-note"; mn.hidden = true; mn.textContent = ""; }
+  }
+  function hideMemberGate() {
+    var mg = $("memberGate");
+    if (mg) mg.hidden = true;
   }
 
   function clearAuthAndGate(note) {
@@ -1705,7 +1858,11 @@ body.auth-locked #mainMenu { display: none; }
         return;
       }
       if (r.data.is_admin !== true) {
-        clearAuthAndGate("관리자 계정만 접근할 수 있는 페이지입니다.");
+        // 비관리자 로그인 — 보드 본문은 잠근 채 회원 전용 안내(회원탈퇴)만 보여준다
+        STATE.perm = r.data;
+        STATE.lastRefreshAt = Date.now();
+        renderAuthArea();
+        showMemberGate(session);
         return;
       }
       STATE.perm = r.data;
@@ -1837,6 +1994,40 @@ body.auth-locked #mainMenu { display: none; }
         return { ok: res.ok, status: res.status, data: data };
       });
     });
+  }
+  // Edge Function 호출(dev-admin-create-member · dev-admin-delete-member · dev-self-delete-account)
+  function adminFnPost(fnName, body, retried) {
+    var s = currentSession();
+    var token = (s && s.access_token) || "";
+    return fetch(SB_URL + "/functions/v1/" + fnName, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SB_KEY, "Authorization": "Bearer " + token },
+      body: JSON.stringify(body || {})
+    }).then(function (res) {
+      if (res.status === 401 && !retried && s && s.refresh_token) {
+        return refreshSession().then(function (r) { return (r && r.access_token) ? adminFnPost(fnName, body, true) : res; });
+      }
+      return res;
+    }).then(function (res) {
+      return res.text().then(function (t) {
+        var data = null;
+        if (t) { try { data = JSON.parse(t); } catch (e) { data = t; } }
+        return { ok: res.ok, status: res.status, data: data };
+      });
+    }).catch(function () {
+      return { ok: false, status: 0, data: { error: "network_error", message: "네트워크 오류가 발생했습니다." } };
+    });
+  }
+  function fnErrorText(r) {
+    if (!r) return "응답 없음";
+    var d = r.data;
+    if (d && typeof d === "object") return d.message || d.error || ("HTTP " + r.status);
+    if (typeof d === "string" && d.trim()) return d.trim().slice(0, 200);
+    return "HTTP " + r.status;
+  }
+  function currentUserId() {
+    var s = currentSession();
+    return (s && s.user && s.user.id) ? String(s.user.id) : "";
   }
 
   // 회원 목록(admin_list_members) + 강의실 역할·Zoom 상태(list_class_members_with_roles, v6 RPC 재사용)
@@ -1978,7 +2169,12 @@ body.auth-locked #mainMenu { display: none; }
       '<td><div class="member-checks">' + boardChecks + '</div></td>' +
       roleCell +
       '<td><div class="member-checks">' + tabChecks + '</div></td>' +
-      '<td><button type="button" class="member-save-btn" data-member-save="1">저장</button></td>' +
+      '<td><div class="member-row-actions">' +
+        '<button type="button" class="member-save-btn" data-member-save="1">저장</button>' +
+        (uid && uid === currentUserId()
+          ? '<button type="button" class="member-del-btn" data-member-delete="1" data-self="1" disabled title="관리자 본인 계정은 삭제할 수 없습니다">🗑️ 삭제 · 본인</button>'
+          : '<button type="button" class="member-del-btn" data-member-delete="1">🗑️ 삭제</button>') +
+      '</div></td>' +
     '</tr>';
   }
 
@@ -2090,6 +2286,304 @@ body.auth-locked #mainMenu { display: none; }
       setMsg(msg, "err", "저장 실패: " + (err && err.message ? err.message : "네트워크 오류"));
       return false;
     });
+  }
+
+  /* ---------- ➕ 회원 직접 등록 ---------- */
+  var CM = { lastPassword: "", lastCreatedUserId: "", lastCreatedEmail: "", lastCopyText: "" };
+
+  function emailLooksValid(v) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || "").trim());
+  }
+  function randomInt(max) {
+    if (window.crypto && window.crypto.getRandomValues) {
+      var a = new Uint32Array(1);
+      window.crypto.getRandomValues(a);
+      return a[0] % max;
+    }
+    return Math.floor(Math.random() * max);
+  }
+  function generatePassword(len) {
+    var sets = ["ABCDEFGHJKLMNPQRSTUVWXYZ", "abcdefghijkmnopqrstuvwxyz", "23456789", "!@#$%^&*"];
+    var all = sets.join("");
+    var n = len || 12;
+    var chars = [];
+    for (var i = 0; i < sets.length && i < n; i++) chars.push(sets[i].charAt(randomInt(sets[i].length)));
+    while (chars.length < n) chars.push(all.charAt(randomInt(all.length)));
+    for (var j = chars.length - 1; j > 0; j--) {
+      var k = randomInt(j + 1);
+      var tmp = chars[j]; chars[j] = chars[k]; chars[k] = tmp;
+    }
+    return chars.join("");
+  }
+  function cmBoardCb(key) { return document.querySelector('#cmBoards [data-cm-board="' + key + '"]'); }
+  function cmTabCbs() { return document.querySelectorAll('#cmTabs [data-cm-tab]'); }
+  function syncCreateMemberFields() {
+    var classCb = cmBoardCb("class");
+    var stockCb = cmBoardCb("stock");
+    var tLabel = $("cmTeacherLabel");
+    var classOn = !!(classCb && classCb.checked);
+    if (tLabel) {
+      tLabel.classList.toggle("muted", !classOn);
+      tLabel.title = classOn
+        ? "체크하면 👨‍🏫 선생님(class_role=teacher)으로 등록, 해제하면 일반 정회원(student)"
+        : "체크하면 강의보드(class) 권한도 함께 켜집니다";
+    }
+    var tabsBox = $("cmTabs");
+    var stockOn = !!(stockCb && stockCb.checked);
+    if (tabsBox) tabsBox.classList.toggle("disabled", !stockOn);
+    var tcs = cmTabCbs();
+    for (var i = 0; i < tcs.length; i++) {
+      tcs[i].disabled = !stockOn;
+      if (!stockOn) tcs[i].checked = false;
+    }
+  }
+  function resetCreateMemberForm() {
+    var f = $("createMemberForm");
+    if (f) f.reset();
+    var pw = $("cmPassword");
+    if (pw) pw.type = "password";
+    var tg = $("cmTogglePwBtn");
+    if (tg) { tg.textContent = "👁 보기"; tg.setAttribute("aria-pressed", "false"); }
+    var t = $("cmTeacher");
+    if (t) t.checked = false;
+    syncCreateMemberFields();
+    setMsg($("cmMsg"), "", "");
+    var sub = $("cmSubmit");
+    if (sub) { sub.disabled = false; sub.textContent = "등록"; }
+  }
+  function openCreateMemberModal() {
+    resetCreateMemberForm();
+    $("createMemberModal").hidden = false;
+    setTimeout(function () { var e = $("cmEmail"); if (e) e.focus(); }, 30);
+  }
+  function closeCreateMemberModal() {
+    closeModal("createMemberModal");
+    // 닫으면 입력한 초기 비밀번호를 화면·메모리에서 지운다
+    var pw = $("cmPassword");
+    if (pw) pw.value = "";
+    setMsg($("cmMsg"), "", "");
+  }
+  function readCreateMemberForm() {
+    var boards = [], tabs = [];
+    var bcb = document.querySelectorAll("#cmBoards [data-cm-board]");
+    for (var i = 0; i < bcb.length; i++) if (bcb[i].checked) boards.push(bcb[i].getAttribute("data-cm-board"));
+    var tcb = cmTabCbs();
+    for (var j = 0; j < tcb.length; j++) if (tcb[j].checked && !tcb[j].disabled) tabs.push(tcb[j].getAttribute("data-cm-tab"));
+    var teacher = $("cmTeacher");
+    return {
+      email: String($("cmEmail").value || "").trim(),
+      display_name: String($("cmName").value || "").trim(),
+      password: String($("cmPassword").value || ""),
+      boards: boards,
+      allowed_tabs: tabs,
+      is_teacher: !!(teacher && teacher.checked)
+    };
+  }
+  function clearCreateMemberResult() {
+    CM.lastPassword = "";
+    CM.lastCreatedUserId = "";
+    CM.lastCreatedEmail = "";
+    CM.lastCopyText = "";
+    var box = $("createMemberResult");
+    if (box) { box.hidden = true; box.innerHTML = ""; }
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyTextToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+  function showCreateMemberResult(res, password) {
+    var box = $("createMemberResult");
+    if (!box) return;
+    var email = (res && res.email) || "";
+    var name = (res && res.display_name) || "";
+    var perms = (res && res.permissions) || {};
+    var boards = normArr(perms.boards, BOARD_KEYS);
+    var roleTxt = res && res.class_role === "teacher" ? "👨‍🏫 선생님" : (res && res.class_role === "student" ? "일반 정회원" : "—");
+    var copyText = "dev.jskim.kr 로그인 안내\n이메일: " + email + "\n초기 비밀번호: " + password;
+    CM.lastCreatedUserId = (res && res.user_id) || "";
+    CM.lastCreatedEmail = email;
+    CM.lastPassword = password;
+    CM.lastCopyText = copyText;
+    box.innerHTML =
+      '<div class="cm-result-head"><span>✅ 회원이 등록되었습니다 · ' + escapeHtml(name) + ' (' + escapeHtml(email) + ')</span>' +
+        '<button type="button" class="btn ghost" id="cmResultCloseBtn">닫기 · 비밀번호 삭제</button></div>' +
+      '<div class="member-meta">보드 <b>' + escapeHtml(boardListLabel(boards)) + '</b> · 강의실 역할 <b>' + escapeHtml(roleTxt) + '</b> · 상태 <b>승인</b> · 보드 메뉴 <b>' + escapeHtml(tabListLabel(perms.tabs)) + '</b></div>' +
+      '<pre class="cm-result-pre" id="cmResultText">' + escapeHtml(copyText) + '</pre>' +
+      '<div class="cm-result-actions">' +
+        '<button type="button" class="btn primary" id="cmCopyBtn">📋 안내 문구 복사</button>' +
+        '<button type="button" class="btn ghost" id="cmResultCloseBtn2">닫기 · 비밀번호 삭제</button>' +
+      '</div>' +
+      '<div class="form-msg" id="cmCopyMsg" role="status"></div>';
+    box.hidden = false;
+  }
+  function submitCreateMember() {
+    var msg = $("cmMsg");
+    var btn = $("cmSubmit");
+    var body = readCreateMemberForm();
+    if (!emailLooksValid(body.email)) {
+      setMsg(msg, "err", "이메일 형식이 올바르지 않습니다.");
+      $("cmEmail").focus();
+      return;
+    }
+    if (!body.display_name) {
+      setMsg(msg, "err", "이름을 입력해 주세요.");
+      $("cmName").focus();
+      return;
+    }
+    if (body.password.length < 6) {
+      setMsg(msg, "err", "비밀번호는 6자 이상 입력해 주세요.");
+      $("cmPassword").focus();
+      return;
+    }
+    if (body.is_teacher && body.boards.indexOf("class") === -1) body.boards.push("class");
+    btn.disabled = true;
+    btn.textContent = "등록 중...";
+    setMsg(msg, "", "회원을 등록하는 중...");
+    return adminFnPost("dev-admin-create-member", body).then(function (r) {
+      btn.disabled = false;
+      btn.textContent = "등록";
+      if (!r.ok) {
+        var errCode = (r.data && typeof r.data === "object" && r.data.error) || "";
+        var txt = fnErrorText(r);
+        if (errCode === "email_exists") txt = "이미 등록된 이메일입니다.";
+        else if (errCode === "invalid_email") txt = "이메일 형식이 올바르지 않습니다.";
+        setMsg(msg, "err", "등록 실패: " + txt);
+        return false;
+      }
+      var res = (r.data && typeof r.data === "object") ? r.data : {};
+      closeCreateMemberModal();
+      showCreateMemberResult(res, body.password);
+      loadMembers({ force: true, silent: true, keepMsg: true }).then(function () {
+        setMsg($("membersMsg"), "ok", "✅ 회원 등록 완료 · " + (res.email || body.email) + " → 승인 · 보드 " + boardListLabel((res.permissions || {}).boards) + " (서버 재조회 확인)");
+      });
+      toast("회원을 등록했습니다.");
+      return true;
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = "등록";
+      setMsg(msg, "err", "등록 실패: " + (err && err.message ? err.message : "네트워크 오류"));
+      return false;
+    });
+  }
+
+  /* ---------- 🗑️ 회원 삭제 ---------- */
+  function deleteMember(btn) {
+    var tr = btn.closest("tr[data-uid]");
+    if (!tr) return;
+    var uid = tr.getAttribute("data-uid");
+    if (!uid) return;
+    if (uid === currentUserId()) {
+      setMsg($("membersMsg"), "err", "관리자 본인 계정은 삭제할 수 없습니다.");
+      return;
+    }
+    var email = "";
+    (MEMBERS.rows || []).forEach(function (m) { if ((m.user_id || m.id) === uid) email = m.email || ""; });
+    var entry = classRoleEntry(uid);
+    var name = (entry && entry.display_name) ? entry.display_name : (email ? email.split("@")[0] : "");
+    if (!window.confirm("정말 이 회원을 완전히 삭제하시겠습니까?\n(이메일: " + (email || "(이메일 없음)") + " / 이름: " + (name || "-") + ")\n계정·권한이 삭제되며 되돌릴 수 없습니다.")) return;
+    btn.disabled = true;
+    btn.textContent = "삭제 중...";
+    setMsg($("membersMsg"), "", "회원을 삭제하는 중...");
+    return adminFnPost("dev-admin-delete-member", { user_id: uid }).then(function (r) {
+      if (!r.ok) {
+        btn.disabled = false;
+        btn.textContent = "🗑️ 삭제";
+        setMsg($("membersMsg"), "err", "삭제 실패: " + fnErrorText(r));
+        return false;
+      }
+      if (CM.lastCreatedUserId && CM.lastCreatedUserId === uid) clearCreateMemberResult();
+      toast("회원을 삭제했습니다.");
+      return loadMembers({ force: true, silent: true, keepMsg: true }).then(function () {
+        setMsg($("membersMsg"), "ok", "✅ 회원 삭제 완료 · " + (email || uid) + " (서버 재조회 확인)");
+        return true;
+      });
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = "🗑️ 삭제";
+      setMsg($("membersMsg"), "err", "삭제 실패: " + (err && err.message ? err.message : "네트워크 오류"));
+      return false;
+    });
+  }
+
+  /* ---------- 👤 회원탈퇴(비관리자 본인) ---------- */
+  function openWithdrawModal() {
+    var s = currentSession();
+    if (!s || !s.access_token) { toast("로그인이 필요합니다."); return; }
+    if (isAdmin()) { toast("관리자 계정은 직접 탈퇴할 수 없습니다."); return; }
+    $("withdrawConfirm").value = "";
+    setMsg($("withdrawMsg"), "", "");
+    var b = $("withdrawSubmit");
+    if (b) { b.disabled = false; b.textContent = "회원탈퇴"; }
+    $("withdrawModal").hidden = false;
+    setTimeout(function () { var i = $("withdrawConfirm"); if (i) i.focus(); }, 30);
+  }
+  function submitWithdraw() {
+    var msg = $("withdrawMsg");
+    var btn = $("withdrawSubmit");
+    var word = String($("withdrawConfirm").value || "").trim();
+    if (word !== "탈퇴") {
+      setMsg(msg, "err", "확인 문구가 일치하지 않습니다. '탈퇴'라고 정확히 입력해 주세요.");
+      $("withdrawConfirm").focus();
+      return;
+    }
+    if (isAdmin()) { setMsg(msg, "err", "관리자 계정은 직접 탈퇴할 수 없습니다."); return; }
+    btn.disabled = true;
+    btn.textContent = "탈퇴 처리 중...";
+    setMsg(msg, "", "회원탈퇴를 처리하는 중...");
+    return adminFnPost("dev-self-delete-account", { confirmation: word }).then(function (r) {
+      if (!r.ok) {
+        btn.disabled = false;
+        btn.textContent = "회원탈퇴";
+        setMsg(msg, "err", "회원탈퇴 실패: " + fnErrorText(r));
+        return false;
+      }
+      var d = (r.data && typeof r.data === "object") ? r.data : {};
+      finishWithdraw((d && d.message) || "회원탈퇴가 완료되었습니다.");
+      return true;
+    }).catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = "회원탈퇴";
+      setMsg(msg, "err", "회원탈퇴 실패: " + (err && err.message ? err.message : "네트워크 오류"));
+      return false;
+    });
+  }
+  // 회원탈퇴 완료 — Supabase Auth 로그아웃(/auth/v1/logout) + 로컬 세션 삭제 + 완료 안내
+  function finishWithdraw(doneMessage) {
+    var s = currentSession();
+    if (s && s.access_token) {
+      fetch(SB_URL + "/auth/v1/logout", {
+        method: "POST",
+        headers: { "apikey": SB_KEY, "Authorization": "Bearer " + s.access_token }
+      }).catch(function () {});
+    }
+    saveSession(null);
+    STATE.session = null;
+    STATE.perm = null;
+    closeModal("withdrawModal");
+    hideMemberGate();
+    renderAuthArea();
+    showGate("");
+    var n = $("gateNote");
+    if (n) { n.className = "gate-note ok"; n.hidden = false; n.textContent = doneMessage || "회원탈퇴가 완료되었습니다."; }
+    toast(doneMessage || "회원탈퇴가 완료되었습니다.");
   }
 
   function checkNewMembers() {
@@ -2930,18 +3424,28 @@ body.auth-locked #mainMenu { display: none; }
     // 헤더 인증 영역 (동적 버튼)
     $("authArea").addEventListener("click", function (e) {
       if (e.target.closest("#authOpenBtn")) { openAuthModal(); return; }
+      if (e.target.closest("#memberWithdrawBtn")) { openWithdrawModal(); return; }
       if (e.target.closest("#authLogoutBtn")) { doLogout(); return; }
     });
     $("gateLoginBtn").addEventListener("click", openAuthModal);
+    $("memberGateWithdrawBtn").addEventListener("click", openWithdrawModal);
+    $("memberGateLogoutBtn").addEventListener("click", doLogout);
 
     // 모달 공통 닫기
     document.addEventListener("click", function (e) {
       var c = e.target.closest("[data-close]");
-      if (c) { closeModal(c.getAttribute("data-close")); return; }
-      if (e.target.classList && e.target.classList.contains("modal")) closeModal(e.target.id);
+      if (c) {
+        if (c.getAttribute("data-close") === "createMemberModal") closeCreateMemberModal();
+        else closeModal(c.getAttribute("data-close"));
+        return;
+      }
+      if (e.target.classList && e.target.classList.contains("modal")) {
+        if (e.target.id === "createMemberModal") closeCreateMemberModal();
+        else closeModal(e.target.id);
+      }
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") { closeModal("authModal"); closeModal("taskModal"); closeModal("projModal"); closeModal("noteModal"); closeModal("noteLogModal"); }
+      if (e.key === "Escape") { closeModal("authModal"); closeModal("taskModal"); closeModal("projModal"); closeModal("noteModal"); closeModal("noteLogModal"); closeModal("withdrawModal"); closeCreateMemberModal(); }
     });
 
     // 로그인
@@ -2979,6 +3483,9 @@ body.auth-locked #mainMenu { display: none; }
         setMsg($("authMsg"), "err", "네트워크 오류가 발생했습니다.");
       });
     });
+
+    // 회원탈퇴 모달
+    $("withdrawForm").addEventListener("submit", function (e) { e.preventDefault(); submitWithdraw(); });
 
     // 간트 스크롤 · 기간 라벨
     var rafPending = false;
@@ -3300,9 +3807,63 @@ body.auth-locked #mainMenu { display: none; }
       btn.disabled = true;
       loadMembers({ force: true }).then(function () { btn.disabled = false; });
     });
+    $("btnCreateMember").addEventListener("click", openCreateMemberModal);
+    // ➕ 회원 직접 등록 폼
+    $("createMemberForm").addEventListener("submit", function (e) { e.preventDefault(); submitCreateMember(); });
+    $("cmGenerateBtn").addEventListener("click", function () {
+      var pw = $("cmPassword");
+      pw.value = generatePassword(12);
+      pw.type = "text";
+      var tg = $("cmTogglePwBtn");
+      if (tg) { tg.textContent = "🙈 숨기기"; tg.setAttribute("aria-pressed", "true"); }
+      setMsg($("cmMsg"), "", "비밀번호를 자동 생성했습니다. 등록 전에 확인해 두세요.");
+      pw.focus();
+    });
+    $("cmTogglePwBtn").addEventListener("click", function () {
+      var pw = $("cmPassword");
+      var show = pw.type === "password";
+      pw.type = show ? "text" : "password";
+      this.textContent = show ? "🙈 숨기기" : "👁 보기";
+      this.setAttribute("aria-pressed", show ? "true" : "false");
+    });
+    // ☑ 선생님 ↔ 강의보드(class) 자동 연동 · 주식보드(stock) ↔ 주식보드 메뉴(tabs) 활성화
+    $("createMemberForm").addEventListener("change", function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.hasAttribute("data-cm-board")) {
+        var key = t.getAttribute("data-cm-board");
+        if (key === "class" && !t.checked) {
+          var tc = $("cmTeacher");
+          if (tc) tc.checked = false;
+        }
+        if (key === "stock" && t.checked) {
+          var any = false, tcs = cmTabCbs();
+          for (var i = 0; i < tcs.length; i++) { tcs[i].disabled = false; if (tcs[i].checked) any = true; }
+          if (!any) for (var j = 0; j < tcs.length; j++) tcs[j].checked = true;
+        }
+        syncCreateMemberFields();
+      } else if (t.id === "cmTeacher") {
+        if (t.checked) {
+          var cc = cmBoardCb("class");
+          if (cc) cc.checked = true;
+        }
+        syncCreateMemberFields();
+      }
+    });
+    // 등록 직후 안내 박스 — 복사 / 닫기(비밀번호 삭제)
+    $("createMemberResult").addEventListener("click", function (e) {
+      if (e.target.closest("#cmResultCloseBtn") || e.target.closest("#cmResultCloseBtn2")) { clearCreateMemberResult(); return; }
+      if (e.target.closest("#cmCopyBtn")) {
+        copyTextToClipboard(CM.lastCopyText || "").then(function (ok) {
+          setMsg($("cmCopyMsg"), ok ? "ok" : "err", ok ? "안내 문구를 클립보드에 복사했습니다." : "복사에 실패했습니다. 문구를 직접 선택해 복사해 주세요.");
+        });
+      }
+    });
     $("membersTbody").addEventListener("click", function (e) {
       var b = e.target.closest("[data-member-save]");
-      if (b) saveMember(b);
+      if (b) { saveMember(b); return; }
+      var d = e.target.closest("[data-member-delete]");
+      if (d && !d.disabled) deleteMember(d);
     });
     // 강의실 역할 체크박스(선생님) ↔ 강의보드(class) 체크박스 연동 · 배지 즉시 갱신
     $("membersTbody").addEventListener("change", function (e) {
