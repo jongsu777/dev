@@ -1192,6 +1192,34 @@ body.auth-locked #mainMenu { display: none; }
 .ios-step-body b { font-size: 13px; font-weight: 800; color: var(--text); }
 .ios-step-body span { font-size: 11.5px; font-weight: 500; color: var(--quiet); line-height: 1.5; }
 .ios-step-body span b { font-size: inherit; color: var(--text); }
+
+  /* ===== v24 — 🔐 관리자 TOTP 2단계 인증 (게이트 · 모달 · 배너) ===== */
+  .gate-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .gate-btn.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); font-size: 13px; padding: 9px 18px; }
+  .gate-btn.secondary:hover { border-color: var(--blue); background: rgb(37 99 235 / .07); }
+  .mfa-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0; padding: 12px 14px; border: 1px solid rgb(37 99 235 / .30); border-left: 4px solid #2563eb; border-radius: 14px; background: #EFF6FF; box-shadow: var(--shadow); }
+  @media (prefers-color-scheme: dark) { .mfa-banner { background: var(--card); border-color: rgb(96 165 250 / .30); border-left-color: #60a5fa; } }
+  .mfa-banner-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 220px; }
+  .mfa-banner-body b { font-size: 13px; font-weight: 800; color: var(--text); }
+  .mfa-banner-body span { font-size: 12px; font-weight: 500; color: var(--quiet); line-height: 1.5; }
+  .mfa-form { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 320px; margin: 0 auto; align-items: stretch; text-align: center; }
+  .mfa-label { font-size: 12px; font-weight: 700; color: var(--quiet); }
+  .mfa-code-input { width: 100%; max-width: 240px; margin: 0 auto; padding: 11px 12px; font-size: 22px; font-weight: 800; letter-spacing: .32em; text-align: center; font-variant-numeric: tabular-nums; border: 1.5px solid var(--input-border); border-radius: 12px; background: var(--input-bg); color: var(--text); box-sizing: border-box; }
+  .mfa-code-input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgb(37 99 235 / .18); }
+  .mfa-qr { display: flex; justify-content: center; padding: 10px; background: #fff; border: 1px solid var(--border); border-radius: 14px; }
+  .mfa-qr svg, .mfa-qr img { width: 190px; max-width: 100%; height: auto; display: block; }
+  .mfa-secret-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; background: var(--fill); border-radius: 10px; }
+  .mfa-secret-label { font-size: 11.5px; font-weight: 800; color: var(--quiet); }
+  .mfa-secret { flex: 1 1 140px; min-width: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 700; word-break: break-all; letter-spacing: .04em; color: var(--text); }
+  .mfa-status-box { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 12px; background: var(--fill); }
+  .mfa-status-box b { font-size: 14px; font-weight: 800; color: var(--text); }
+  .mfa-status-box span { font-size: 12px; color: var(--quiet); line-height: 1.55; }
+  @media (max-width: 560px) {
+    /* v24 — 헤더에 [🔐 2단계 인증] 버튼이 추가돼도 좁은 화면에서 가로 넘침이 없도록 줄바꿈 허용 */
+    .nav-bar { height: auto; min-height: 56px; padding-top: 6px; padding-bottom: 6px; flex-wrap: wrap; row-gap: 6px; }
+    .nav-actions { flex: 1 1 auto; max-width: 100%; flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
+    .auth-area { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; max-width: 100%; }
+  }
 </style>
 </head>
 <body class="auth-locked">
@@ -1214,6 +1242,8 @@ body.auth-locked #mainMenu { display: none; }
 </header>
 
 <main class="wrap" id="appMain">
+<!-- v24 — 🔐 관리자 TOTP 2단계 인증 설정 안내 배너 (관리자·미등록일 때만 표시) -->
+<div id="mfaBanner" class="mfa-banner" hidden></div>
 <div class="view-pane" id="viewGantt" role="tabpanel" aria-labelledby="tabGantt">
   <section class="page-header ph-hero" id="pageHeader" aria-label="페이지 안내">
     <nav class="ph-crumbs" aria-label="현재 위치"><span>🏠 jskim.kr</span><span>›</span><b>🛠️ 개발일정 보드</b></nav>
@@ -1359,6 +1389,14 @@ body.auth-locked #mainMenu { display: none; }
   <div class="gate-note" id="memberGateNote" hidden></div>
   <div class="gate-foot">회원탈퇴는 계정과 모든 보드 권한이 즉시 삭제되며<br>되돌릴 수 없습니다.</div>
 </section>
+
+<!-- v24 — 🔐 관리자 전용 TOTP 2단계 인증 OTP 게이트 (verified 팩터 있음 + aal1 일 때만 표시) -->
+<section id="mfaGate" class="gate" hidden aria-label="2단계 인증"></section>
+
+<!-- v24 — 🔐 2단계 인증 관리 모달 (관리자 전용 · 등록/해제) -->
+<div class="modal" id="mfaModal" hidden role="dialog" aria-modal="true" aria-labelledby="mfaModalTitle">
+  <div class="modal-card narrow" id="mfaModalCard"></div>
+</div>
 
 <!-- 관리자 로그인 모달 -->
 <div class="modal" id="authModal" hidden role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
@@ -1676,7 +1714,10 @@ body.auth-locked #mainMenu { display: none; }
 
   var DATA = { projects: [], tasks: [], notes: [], notesError: null, loadedAt: null };
   var VIEW = { unit: "day", dayW: 46, leftW: 330, domainStart: 0, domainEnd: 0, collapsed: {}, rendered: false, hideDone: false, notesFilter: "all", notesQuery: "" };
-  var STATE = { session: null, perm: null, lastRefreshAt: 0, refreshInFlight: null, keepAliveTimer: null, menu: "gantt" };
+  // v24 — 🔐 관리자 전용 TOTP 2단계 인증 상태
+  var STATE = { session: null, perm: null, lastRefreshAt: 0, refreshInFlight: null, keepAliveTimer: null, menu: "gantt",
+    mfa: { loaded: false, levels: null, gateFactorId: null, gateBusy: false, gateError: "", gateCode: "",
+           modal: { open: false, mode: "loading", busy: false, error: "", enroll: null, copied: false } } };
   var NOTE_MENU_KEY = "dev_board_menu_v1";
 
   /* ================= 유틸 ================= */
@@ -1823,9 +1864,11 @@ body.auth-locked #mainMenu { display: none; }
     if (!area) return;
     var s = currentSession();
     if (isAdmin() && s && s.user && s.access_token) {
+      var mv = !!(STATE.mfa.levels && STATE.mfa.levels.verified);
       area.innerHTML =
         '<span class="auth-who" title="' + attr(s.user.email || "") + '">👤 ' + escapeHtml(s.user.email || "관리자") + '</span>' +
         '<span class="auth-grade">관리자</span>' +
+        '<button type="button" class="auth-link" id="mfaManageBtn" title="관리자 2단계 인증">' + (mv ? "🔐 2단계 인증" : "🔐 2단계 인증 설정") + '</button>' +
         '<button type="button" class="auth-link" id="authLogoutBtn">로그아웃</button>';
     } else if (s && s.user && s.access_token && STATE.perm && STATE.perm.is_admin !== true) {
       area.innerHTML =
@@ -1842,6 +1885,8 @@ body.auth-locked #mainMenu { display: none; }
     document.body.classList.add("auth-locked");
     var mg = $("memberGate");
     if (mg) mg.hidden = true;
+    var _mf = $("mfaGate");
+    if (_mf) { _mf.hidden = true; _mf.innerHTML = ""; }
     var g = $("authGate");
     if (g) g.hidden = false;
     var n = $("gateNote");
@@ -1856,12 +1901,16 @@ body.auth-locked #mainMenu { display: none; }
     if (g) g.hidden = true;
     var mg = $("memberGate");
     if (mg) mg.hidden = true;
+    var mf = $("mfaGate");
+    if (mf) { mf.hidden = true; mf.innerHTML = ""; }
   }
   // 비관리자(일반 회원) 로그인 화면 — 보드 본문은 잠근 채 회원탈퇴만 할 수 있는 안내 화면
   function showMemberGate(session) {
     document.body.classList.add("auth-locked");
     var g = $("authGate");
     if (g) g.hidden = true;
+    var _mf = $("mfaGate");
+    if (_mf) { _mf.hidden = true; _mf.innerHTML = ""; }
     var mg = $("memberGate");
     if (mg) mg.hidden = false;
     var em = $("memberGateEmail");
@@ -1913,6 +1962,7 @@ body.auth-locked #mainMenu { display: none; }
   function closeModal(id) {
     var el = $(id);
     if (el) el.hidden = true;
+    if (id === "mfaModal") STATE.mfa.modal.open = false;
   }
 
   function fetchMyPermissions(token) {
@@ -1950,6 +2000,10 @@ body.auth-locked #mainMenu { display: none; }
         // 비관리자 로그인 — 보드 본문은 잠근 채 회원 전용 안내(회원탈퇴)만 보여준다
         STATE.perm = r.data;
         STATE.lastRefreshAt = Date.now();
+        // v24 — 비관리자는 2단계 인증과 무관: 상태만 비운다
+        STATE.mfa.loaded = false;
+        STATE.mfa.levels = null;
+        STATE.mfa.modal.open = false;
         renderAuthArea();
         showMemberGate(session);
         return;
@@ -1958,18 +2012,34 @@ body.auth-locked #mainMenu { display: none; }
       STATE.lastRefreshAt = Date.now();
       renderAuthArea();
       startKeepAlive();
-      hideGate();
-      document.body.classList.remove("auth-locked");
-      return loadData().then(function () {
-        VIEW.rendered = false;
-        renderAll({ initialScroll: true });
-        applyInitialMenu();
-        checkNewMembers();
-      }).catch(function (err) {
-        toast("⚠️ 데이터를 불러오지 못했습니다: " + (err && err.message ? err.message : ""));
-        renderAll({ initialScroll: true });
-        applyInitialMenu();
-        checkNewMembers();
+      var enterBoard = function () {
+        hideGate();
+        hideMfaGate();
+        document.body.classList.remove("auth-locked");
+        renderAuthArea();
+        renderMfaBanner();
+        return loadData().then(function () {
+          VIEW.rendered = false;
+          renderAll({ initialScroll: true });
+          applyInitialMenu();
+          checkNewMembers();
+        }).catch(function (err) {
+          toast("⚠️ 데이터를 불러오지 못했습니다: " + (err && err.message ? err.message : ""));
+          renderAll({ initialScroll: true });
+          applyInitialMenu();
+          checkNewMembers();
+        });
+      };
+      // v24 — 관리자 전용 TOTP 2단계 인증: verified 팩터가 있고 아직 aal1 이면 OTP 게이트, 아니면 바로 입장
+      return mfaCheckAdmin(session).then(function (mf) {
+        STATE.mfa.loaded = true;
+        STATE.mfa.levels = mf.levels;
+        renderAuthArea();
+        if (mf.needGate) {
+          mfaGateOpen(mf.levels.verified && mf.levels.verified.id);
+          return;
+        }
+        return enterBoard();
       });
     }).catch(function () {
       clearAuthAndGate("⚠️ 권한 확인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
@@ -1989,6 +2059,398 @@ body.auth-locked #mainMenu { display: none; }
       }
       saveSession(v);
       return bootForSession(v);
+    });
+  }
+
+
+  /* ================= v24 — 🔐 관리자 전용 TOTP 2단계 인증 (Supabase Auth MFA REST · SQL 0건) ================= */
+  //  - 대상: is_admin === true 인 관리자만. 비관리자(회원)는 이 경로를 타지 않는다.
+  //  - verified TOTP 팩터 없음   → 그냥 입장 + [🔐 2단계 인증 설정] 배너/버튼 (스스로 등록)
+  //  - verified TOTP 팩터 + aal2 → OTP 없이 바로 입장 (세션 유지 · 새로고침·재방문에도 0회)
+  //  - verified TOTP 팩터 + aal1 → 전체 화면 6자리 OTP 게이트 (#mfaGate)
+  var MFA_FRIENDLY_NAME = "JSKIM Admin";
+  function mfaJwtPayload(token) {
+    try {
+      var parts = String(token || "").split(".");
+      if (parts.length < 2) return null;
+      var b = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      while (b.length % 4) b += "=";
+      return JSON.parse(atob(b));
+    } catch (e) { return null; }
+  }
+  function mfaAalOfToken(token) {
+    var p = mfaJwtPayload(token);
+    return (p && p.aal === "aal2") ? "aal2" : "aal1";
+  }
+  function mfaTotpFactors(user) {
+    var f = (user && Array.isArray(user.factors)) ? user.factors : [];
+    return f.filter(function (x) { return x && x.factor_type === "totp"; });
+  }
+  function mfaVerifiedFactor(user) {
+    var fs = mfaTotpFactors(user);
+    for (var i = 0; i < fs.length; i++) if (fs[i].status === "verified") return fs[i];
+    return null;
+  }
+  function mfaUnverifiedFactors(user) {
+    return mfaTotpFactors(user).filter(function (x) { return x.status !== "verified"; });
+  }
+  function mfaLevels(session) {
+    var s = session || currentSession();
+    var cur = mfaAalOfToken(s && s.access_token);
+    var vf = mfaVerifiedFactor(s && s.user);
+    return {
+      currentLevel: cur,
+      nextLevel: (cur === "aal1" && vf) ? "aal2" : cur,
+      verified: vf,
+      factors: mfaTotpFactors(s && s.user)
+    };
+  }
+  function mfaErrorText(r) {
+    var d = r && r.data;
+    var code = (d && (d.error_code || d.code)) ? String(d.error_code || d.code) : "";
+    if (code === "mfa_invalid_code" || code === "mfa_verification_failed" || code === "mfa_verification_rejected") return "코드가 올바르지 않습니다. 다시 확인해 주세요.";
+    if (code === "mfa_challenge_expired" || code === "mfa_code_expired") return "2단계 인증 코드가 만료되었습니다. 다시 시도해 주세요.";
+    if (code === "too_many_enrolled_mfa_factors") return "등록할 수 있는 2단계 인증 기기 수를 초과했습니다.";
+    if (code === "mfa_factor_name_conflict") return "같은 이름의 2단계 인증이 이미 있습니다. 새로고침 후 다시 시도해 주세요.";
+    if (code === "mfa_disabled" || code === "mfa_not_supported") return "Supabase 프로젝트에서 TOTP 2단계 인증이 꺼져 있습니다.";
+    var msg = d && (d.msg || d.message || d.error_description || d.error);
+    if (msg && /Invalid TOTP code/i.test(String(msg))) return "코드가 올바르지 않습니다. 다시 확인해 주세요.";
+    if (msg && /expired/i.test(String(msg))) return "2단계 인증 코드가 만료되었습니다. 다시 시도해 주세요.";
+    return (msg && String(msg)) || "2단계 인증 요청 중 오류가 발생했습니다.";
+  }
+  function mfaAuthFetch(method, path, body) {
+    var s = currentSession();
+    var token = (s && s.access_token) || "";
+    return fetch(SB_URL + "/auth/v1" + path, {
+      method: method,
+      headers: { "Content-Type": "application/json", "apikey": SB_KEY, "Authorization": "Bearer " + token },
+      body: body == null ? undefined : JSON.stringify(body)
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (d) {
+        return { ok: res.ok, status: res.status, data: d };
+      });
+    }).catch(function () { return { ok: false, status: 0, data: null }; });
+  }
+  function mfaApplyAuthResponse(d) {
+    if (!d || !d.access_token) return null;
+    var old = currentSession() || {};
+    var sess = {
+      access_token: d.access_token,
+      refresh_token: d.refresh_token || old.refresh_token,
+      user: d.user || old.user
+    };
+    STATE.session = sess;
+    STATE.lastRefreshAt = Date.now();
+    saveSession(sess);
+    return sess;
+  }
+  function mfaRefreshUser() {
+    var s = currentSession();
+    if (!s || !s.access_token) return Promise.resolve(null);
+    return fetch(SB_URL + "/auth/v1/user", {
+      headers: { "apikey": SB_KEY, "Authorization": "Bearer " + s.access_token }
+    }).then(function (res) {
+      if (res.status === 401 && s.refresh_token) {
+        return refreshSession(s).then(function (r) { return r ? mfaRefreshUser() : null; });
+      }
+      if (!res.ok) return null;
+      return res.json().catch(function () { return null; }).then(function (u) {
+        if (!u || !u.id) return null;
+        var cur = currentSession() || s;
+        var sess = { access_token: cur.access_token, refresh_token: cur.refresh_token, user: u };
+        STATE.session = sess;
+        saveSession(sess);
+        return u;
+      });
+    }).catch(function () { return null; });
+  }
+  // 관리자 부트 직전 확인 — 세션 user 에 팩터 목록이 없을 때만 /user 를 새로 받아온다. 실패 시 잠금 방지(팩터 없음으로 간주).
+  function mfaCheckAdmin(session) {
+    var s0 = session || currentSession();
+    var hasFactors = !!(s0 && s0.user && Array.isArray(s0.user.factors));
+    var p = hasFactors ? Promise.resolve(s0.user) : mfaRefreshUser();
+    return p.then(function () {
+      var lv = mfaLevels(currentSession() || s0);
+      return { levels: lv, needGate: !!(lv.verified && lv.currentLevel === "aal1") };
+    });
+  }
+  function refreshMfaLevels() {
+    var lv = mfaLevels();
+    STATE.mfa.loaded = true;
+    STATE.mfa.levels = lv;
+    renderAuthArea();
+    renderMfaBanner();
+    return lv;
+  }
+  function hideMfaGate() {
+    var mg = $("mfaGate");
+    if (mg) { mg.hidden = true; mg.innerHTML = ""; }
+  }
+  function mfaGateOpen(factorId) {
+    var lv = STATE.mfa.levels || mfaLevels();
+    STATE.mfa.gateFactorId = factorId || (lv.verified && lv.verified.id) || null;
+    STATE.mfa.gateBusy = false;
+    STATE.mfa.gateError = "";
+    STATE.mfa.gateCode = "";
+    document.body.classList.add("auth-locked");
+    var ag = $("authGate");
+    if (ag) ag.hidden = true;
+    var mg = $("memberGate");
+    if (mg) mg.hidden = true;
+    renderMfaGate();
+    var g = $("mfaGate");
+    if (g) g.hidden = false;
+  }
+  function renderMfaGate() {
+    var g = $("mfaGate");
+    if (!g) return;
+    var s = currentSession();
+    var email = (s && s.user && s.user.email) || "";
+    var busy = !!STATE.mfa.gateBusy;
+    g.innerHTML =
+      '<div class="gate-ico" aria-hidden="true">🔐</div>' +
+      '<h2 class="gate-title">관리자 2단계 인증</h2>' +
+      '<p class="gate-desc"><b>' + escapeHtml(email) + '</b><br>관리자 계정 보호를 위해 OTP 앱의 6자리 코드를 입력해 주세요.</p>' +
+      '<form id="mfaGateForm" class="mfa-form" novalidate>' +
+        '<label class="mfa-label" for="mfaGateCode">OTP 앱의 6자리 코드</label>' +
+        '<input id="mfaGateCode" class="mfa-code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="6자리 코드" aria-label="OTP 앱의 6자리 코드" value="' + attr(STATE.mfa.gateCode || "") + '"' + (busy ? " disabled" : "") + '>' +
+        '<div class="form-msg' + (STATE.mfa.gateError ? " err" : "") + '" id="mfaGateMsg" role="status">' + escapeHtml(STATE.mfa.gateError || "") + '</div>' +
+        '<div class="gate-actions">' +
+          '<button type="submit" class="gate-btn" id="mfaGateSubmit"' + (busy ? " disabled" : "") + '>' + escapeHtml(busy ? "인증 중..." : "인증") + '</button>' +
+          '<button type="button" class="gate-btn secondary" id="mfaGateLogout">로그아웃</button>' +
+        '</div>' +
+      '</form>' +
+      '<div class="gate-foot">관리자 계정 2단계 인증 — 로그인 확인</div>';
+    if (!busy) setTimeout(function () { var i = $("mfaGateCode"); if (i) { try { i.focus(); } catch (e) {} } }, 30);
+  }
+  function submitMfaGate() {
+    if (STATE.mfa.gateBusy) return;
+    var inp = $("mfaGateCode");
+    var code = String((inp && inp.value) || STATE.mfa.gateCode || "").replace(/[^0-9]/g, "").slice(0, 6);
+    STATE.mfa.gateCode = code;
+    if (code.length !== 6) {
+      STATE.mfa.gateError = "6자리 숫자 코드를 입력해 주세요.";
+      renderMfaGate();
+      return;
+    }
+    var factorId = STATE.mfa.gateFactorId;
+    if (!factorId) {
+      STATE.mfa.gateError = "2단계 인증 요청 중 오류가 발생했습니다.";
+      renderMfaGate();
+      return;
+    }
+    STATE.mfa.gateBusy = true;
+    STATE.mfa.gateError = "";
+    renderMfaGate();
+    mfaAuthFetch("POST", "/factors/" + encodeURIComponent(factorId) + "/challenge", {}).then(function (r) {
+      if (!r.ok || !r.data || !r.data.id) return { ok: false, failure: r };
+      return mfaAuthFetch("POST", "/factors/" + encodeURIComponent(factorId) + "/verify", { challenge_id: r.data.id, code: code }).then(function (vr) {
+        if (!vr.ok || !vr.data || !vr.data.access_token) return { ok: false, failure: vr };
+        return { ok: true, data: vr.data };
+      });
+    }).then(function (out) {
+      STATE.mfa.gateBusy = false;
+      if (!out.ok) {
+        STATE.mfa.gateCode = "";
+        STATE.mfa.gateError = mfaErrorText(out.failure);
+        renderMfaGate();
+        return;
+      }
+      STATE.mfa.gateCode = "";
+      STATE.mfa.gateError = "";
+      mfaApplyAuthResponse(out.data);
+      bootForSession(currentSession());
+    });
+  }
+  function renderMfaBanner() {
+    var el = $("mfaBanner");
+    if (!el) return;
+    var show = !!(isAdmin() && STATE.mfa.loaded && STATE.mfa.levels && !STATE.mfa.levels.verified);
+    if (!show) { el.hidden = true; el.innerHTML = ""; return; }
+    el.innerHTML =
+      '<div class="mfa-banner-body"><b>2단계 인증 설정 필요</b><span>관리자 계정을 OTP 앱으로 보호하세요. 아직 2단계 인증이 설정되지 않았습니다.</span></div>' +
+      '<button type="button" class="btn primary" id="mfaBannerBtn">2단계 인증 설정</button>';
+    el.hidden = false;
+  }
+  function openMfaModal() {
+    if (!isAdmin()) return;
+    var m = STATE.mfa.modal;
+    m.open = true;
+    m.mode = "loading";
+    m.busy = false;
+    m.error = "";
+    m.copied = false;
+    m.enroll = null;
+    $("mfaModal").hidden = false;
+    renderMfaModal();
+    mfaRefreshUser().then(function () {
+      var lv = refreshMfaLevels();
+      if (!m.open) return;
+      m.mode = lv.verified ? "enrolled" : "idle";
+      renderMfaModal();
+    });
+  }
+  function mfaQrHtml(qr) {
+    var q = String(qr || "");
+    if (/^\s*<svg[\s>]/i.test(q)) return q.replace(/<script[\s\S]*?<\/script>/gi, "");
+    if (/^data:image\//i.test(q)) return '<img src="' + attr(q) + '" alt="QR 코드">';
+    return "";
+  }
+  function renderMfaModal() {
+    var card = $("mfaModalCard");
+    if (!card) return;
+    var m = STATE.mfa.modal;
+    var lv = STATE.mfa.levels || mfaLevels();
+    var busy = !!m.busy;
+    var html = '<div class="modal-head"><h3 id="mfaModalTitle">🔐 2단계 인증 (MFA)</h3>' +
+      '<button type="button" class="modal-x" data-close="mfaModal" aria-label="닫기">✕</button></div>';
+    if (m.mode === "loading") {
+      html += '<p class="modal-sub">2단계 인증 상태 확인 중…</p>';
+    } else if (m.mode === "enrolling" && m.enroll) {
+      html += '<p class="modal-sub">QR 코드를 OTP 앱으로 스캔하세요.</p>' +
+        '<div class="mfa-qr" id="mfaQr" role="img" aria-label="QR 코드">' + mfaQrHtml(m.enroll.qr) + '</div>' +
+        '<p class="modal-sub">또는 아래 설정 키를 직접 입력하세요.</p>' +
+        '<div class="mfa-secret-row">' +
+          '<span class="mfa-secret-label">설정 키</span>' +
+          '<code class="mfa-secret" id="mfaSecret">' + escapeHtml(m.enroll.secret || "") + '</code>' +
+          '<button type="button" class="btn ghost" id="mfaCopySecretBtn">' + escapeHtml(m.copied ? "복사됨" : "복사") + '</button>' +
+        '</div>' +
+        '<form id="mfaEnrollForm" class="form" novalidate>' +
+          '<label class="field"><span>OTP 앱의 6자리 코드</span>' +
+          '<input id="mfaEnrollCode" class="mfa-code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="6자리 코드"' + (busy ? " disabled" : "") + '></label>' +
+          '<div class="form-msg' + (m.error ? " err" : "") + '" id="mfaEnrollMsg" role="status">' + escapeHtml(m.error || "") + '</div>' +
+          '<div class="modal-foot">' +
+            '<button type="button" class="btn ghost" data-close="mfaModal">취소</button>' +
+            '<span class="spacer"></span>' +
+            '<button type="submit" class="btn primary" id="mfaEnrollSubmit"' + (busy ? " disabled" : "") + '>' + escapeHtml(busy ? "인증 중..." : "2단계 인증 켜기") + '</button>' +
+          '</div>' +
+        '</form>';
+    } else if (lv.verified) {
+      html += '<div class="mfa-status-box"><b>✅ 2단계 인증 활성화됨</b>' +
+        '<span>2단계 인증이 활성화되어 있습니다. 로그인할 때 OTP 앱의 6자리 코드를 확인합니다.</span></div>' +
+        (m.error ? '<div class="form-msg err" id="mfaModalMsg" role="status">' + escapeHtml(m.error) + '</div>' : '') +
+        '<div class="modal-foot">' +
+          '<span class="spacer"></span>' +
+          '<button type="button" class="btn danger" id="mfaDisableBtn"' + (busy || lv.currentLevel !== "aal2" ? " disabled" : "") + '>' + escapeHtml(busy ? "인증 중..." : "2단계 인증 해제") + '</button>' +
+          '<button type="button" class="btn ghost" data-close="mfaModal">닫기</button>' +
+        '</div>' +
+        (lv.currentLevel !== "aal2" ? '<p class="modal-sub">2단계 인증 해제는 OTP 인증을 마친 상태에서만 할 수 있습니다.</p>' : '');
+    } else {
+      html += '<p class="modal-sub">관리자 계정 보호를 위해 OTP 앱(Google Authenticator · Authy 등)으로 2단계 인증을 설정합니다.</p>' +
+        '<div class="mfa-status-box"><b>2단계 인증이 아직 설정되지 않았습니다. OTP 앱으로 관리자 로그인을 보호하세요.</b>' +
+        '<span>2단계 인증을 설정하면 다음 로그인부터 OTP 코드를 확인합니다.</span></div>' +
+        (m.error ? '<div class="form-msg err" id="mfaModalMsg" role="status">' + escapeHtml(m.error) + '</div>' : '') +
+        '<div class="modal-foot">' +
+          '<span class="spacer"></span>' +
+          '<button type="button" class="btn ghost" data-close="mfaModal">취소</button>' +
+          '<button type="button" class="btn primary" id="mfaEnrollStartBtn"' + (busy ? " disabled" : "") + '>2단계 인증 켜기</button>' +
+        '</div>';
+    }
+    card.innerHTML = html;
+  }
+  function startMfaEnroll() {
+    var m = STATE.mfa.modal;
+    if (m.busy) return;
+    m.busy = true; m.error = ""; m.copied = false; m.enroll = null; m.mode = "loading";
+    renderMfaModal();
+    mfaRefreshUser().then(function () {
+      var stale = mfaUnverifiedFactors(currentSession() && currentSession().user);
+      return stale.reduce(function (p, f) {
+        return p.then(function () { return mfaAuthFetch("DELETE", "/factors/" + encodeURIComponent(f.id)); });
+      }, Promise.resolve());
+    }).then(function () {
+      return mfaAuthFetch("POST", "/factors", { factor_type: "totp", friendly_name: MFA_FRIENDLY_NAME });
+    }).then(function (r) {
+      m.busy = false;
+      if (!r.ok || !r.data || !r.data.id || !r.data.totp) {
+        m.mode = "idle";
+        m.error = mfaErrorText(r);
+        renderMfaModal();
+        return;
+      }
+      m.mode = "enrolling";
+      m.error = "";
+      m.enroll = { factorId: r.data.id, qr: r.data.totp.qr_code || "", secret: r.data.totp.secret || "" };
+      renderMfaModal();
+      setTimeout(function () { var i = $("mfaEnrollCode"); if (i) { try { i.focus(); } catch (e) {} } }, 30);
+    });
+  }
+  function submitMfaEnroll() {
+    var m = STATE.mfa.modal;
+    if (m.busy || !m.enroll) return;
+    var inp = $("mfaEnrollCode");
+    var code = String((inp && inp.value) || "").replace(/[^0-9]/g, "").slice(0, 6);
+    if (code.length !== 6) { m.error = "6자리 숫자 코드를 입력해 주세요."; renderMfaModal(); return; }
+    var factorId = m.enroll.factorId;
+    m.busy = true; m.error = "";
+    renderMfaModal();
+    mfaAuthFetch("POST", "/factors/" + encodeURIComponent(factorId) + "/challenge", {}).then(function (r) {
+      if (!r.ok || !r.data || !r.data.id) return { ok: false, failure: r };
+      return mfaAuthFetch("POST", "/factors/" + encodeURIComponent(factorId) + "/verify", { challenge_id: r.data.id, code: code }).then(function (vr) {
+        if (!vr.ok || !vr.data || !vr.data.access_token) return { ok: false, failure: vr };
+        return { ok: true, data: vr.data };
+      });
+    }).then(function (out) {
+      if (!out.ok) {
+        m.busy = false; m.error = mfaErrorText(out.failure);
+        renderMfaModal();
+        return;
+      }
+      mfaApplyAuthResponse(out.data);
+      return mfaRefreshUser().then(function () {
+        m.busy = false; m.enroll = null; m.error = ""; m.mode = "enrolled";
+        refreshMfaLevels();
+        renderMfaModal();
+        toast("2단계 인증이 활성화되었습니다.");
+      });
+    });
+  }
+  function copyMfaSecret() {
+    var m = STATE.mfa.modal;
+    var sec = m.enroll && m.enroll.secret;
+    if (!sec) return;
+    var done = function () { m.copied = true; renderMfaModal(); toast("설정 키를 복사했습니다."); };
+    var legacy = function () {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = sec; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+      } catch (e) {}
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(sec).then(done, function () { legacy(); done(); });
+        return;
+      }
+    } catch (e) {}
+    legacy(); done();
+  }
+  function disableMfa() {
+    var lv = STATE.mfa.levels || mfaLevels();
+    var f = lv.verified;
+    if (!f) return;
+    if (mfaAalOfToken((currentSession() || {}).access_token) !== "aal2") {
+      toast("2단계 인증 해제는 OTP 인증을 마친 상태에서만 할 수 있습니다.");
+      return;
+    }
+    if (!window.confirm("정말 2단계 인증을 해제하시겠습니까? 해제하면 다음 로그인부터 OTP 코드를 묻지 않습니다.")) return;
+    var m = STATE.mfa.modal;
+    if (m.busy) return;
+    m.busy = true; m.error = "";
+    renderMfaModal();
+    mfaAuthFetch("DELETE", "/factors/" + encodeURIComponent(f.id)).then(function (r) {
+      if (!r.ok) { m.busy = false; m.error = mfaErrorText(r); renderMfaModal(); return; }
+      return mfaRefreshUser().then(function () {
+        // 해제 후 AAL 하향(GoTrue 권장): refresh_token 으로 새 토큰(aal1)을 받아 둔다 — 실패해도 화면 흐름은 계속
+        return refreshSession();
+      }).then(function () {
+        return mfaRefreshUser();
+      }).then(function () {
+        m.busy = false; m.error = ""; m.mode = "idle";
+        refreshMfaLevels();
+        renderMfaModal();
+        toast("2단계 인증이 해제되었습니다.");
+      });
     });
   }
 
@@ -3513,12 +3975,43 @@ body.auth-locked #mainMenu { display: none; }
     // 헤더 인증 영역 (동적 버튼)
     $("authArea").addEventListener("click", function (e) {
       if (e.target.closest("#authOpenBtn")) { openAuthModal(); return; }
+      if (e.target.closest("#mfaManageBtn")) { openMfaModal(); return; }
       if (e.target.closest("#memberWithdrawBtn")) { openWithdrawModal(); return; }
       if (e.target.closest("#authLogoutBtn")) { doLogout(); return; }
     });
     $("gateLoginBtn").addEventListener("click", openAuthModal);
     $("memberGateWithdrawBtn").addEventListener("click", openWithdrawModal);
     $("memberGateLogoutBtn").addEventListener("click", doLogout);
+    // v24 — 🔐 관리자 TOTP 2단계 인증 (게이트 · 배너 · 모달)
+    $("mfaGate").addEventListener("submit", function (e) {
+      if (e.target && e.target.id === "mfaGateForm") { e.preventDefault(); submitMfaGate(); }
+    });
+    $("mfaGate").addEventListener("click", function (e) {
+      if (e.target.closest("#mfaGateLogout")) { doLogout(); return; }
+    });
+    $("mfaGate").addEventListener("input", function (e) {
+      if (e.target && e.target.id === "mfaGateCode") {
+        var v = String(e.target.value || "").replace(/[^0-9]/g, "").slice(0, 6);
+        e.target.value = v;
+        STATE.mfa.gateCode = v;
+      }
+    });
+    $("mfaBanner").addEventListener("click", function (e) {
+      if (e.target.closest("#mfaBannerBtn")) openMfaModal();
+    });
+    $("mfaModal").addEventListener("click", function (e) {
+      if (e.target.closest("#mfaEnrollStartBtn")) { startMfaEnroll(); return; }
+      if (e.target.closest("#mfaCopySecretBtn")) { copyMfaSecret(); return; }
+      if (e.target.closest("#mfaDisableBtn")) { disableMfa(); return; }
+    });
+    $("mfaModal").addEventListener("submit", function (e) {
+      if (e.target && e.target.id === "mfaEnrollForm") { e.preventDefault(); submitMfaEnroll(); }
+    });
+    $("mfaModal").addEventListener("input", function (e) {
+      if (e.target && e.target.id === "mfaEnrollCode") {
+        e.target.value = String(e.target.value || "").replace(/[^0-9]/g, "").slice(0, 6);
+      }
+    });
 
     // 모달 공통 닫기
     document.addEventListener("click", function (e) {
@@ -3534,7 +4027,7 @@ body.auth-locked #mainMenu { display: none; }
       }
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") { closeModal("authModal"); closeModal("taskModal"); closeModal("projModal"); closeModal("noteModal"); closeModal("noteLogModal"); closeModal("withdrawModal"); closeCreateMemberModal(); }
+      if (e.key === "Escape") { closeModal("authModal"); closeModal("taskModal"); closeModal("projModal"); closeModal("noteModal"); closeModal("noteLogModal"); closeModal("withdrawModal"); closeModal("mfaModal"); closeCreateMemberModal(); }
     });
 
     // 로그인
